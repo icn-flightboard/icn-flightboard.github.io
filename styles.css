@@ -1,50 +1,69 @@
 /* ==========================================================================
-   인천국제공항 출발 최저가 항공편 · v4.0 (Clean Editorial Flightboard)
-   - 플랫 화이트/아이스 헤더: 작은 대문자 아이브로우(ICN DEPARTURES) + 한글 제목 + 기준일/노선 수
-     (그라데이션 배너·라이브 점·영문 서브배지·KST 시계·검색창 없음)
-   - 3역할 타이포: Barlow Condensed(디스플레이·공항 코드) / JetBrains Mono(가격·날짜·시간) /
-     Pretendard(한글 UI·도시명) · 숫자는 tabular-nums
-   - 5등분 2줄 권역 탭 · 한 줄 컨트롤(전체/직항/경유 + 수하물 +15kg) · 메타 줄 정렬 칩
-   - 아이스 캔버스 위 하얀 헤어라인 슬림 카드 · 권역별 파스텔 공항 코드 배지 · 통일 마이크로 필
-   - 노선 카드: 1줄 코드·도시·운항 필 / 가격, 2줄 실제 예시 일정 날짜 범위·비행시간·한글 항공사,
-     3줄(뜨자고가 실제로 쌀 때만) 땡처리 가격 + 뜨자고 자체 표시 할인율
+   인천국제공항 출발 최저가 항공편 · v5.0 (Bright Airport Departure Board Table)
+   - 밝은 공항 출발 시간표: 흰 카드/테이블 컨테이너 + #F4F7FB 아이스 캔버스
+   - 데스크톱(>=768px): 정확히 8열 — 국기 · 공항 · 도시 · 운항 · 일정 · 비행 · 항공사 · 가격
+     · 컬럼 헤더: 딥 인천 네이비(#132C4A) + 깔끔한 한글 라벨
+     · 젬브라 행(#FFFFFF / #F8FAFC) · 1px 구분선(#E6ECF3) · 호버(#EFF6FF)
+     · 현재 모드·수하물 기준 1위 최저가 행: 연한 블루(#EAF3FF) + 왼쪽 3px 액센트(#2563EB) + '최저' pill
+   - 모바일(<768px): 국기+공항코드+도시+운항 pill / 가격 | 일정 · 비행 · 항공사 2줄 공항 행
+   - 메인 테이블 가격은 Google Flights 가격만 (땡처리 pill 없음 — 아래 별도 로즈 보드)
+   - 뜨자고 땡처리 보드: 쿨 로즈(#FFF4F6 · #FECDD3 · #BE123C) — 노란색 없음
+   - 폰트: Pretendard 단일 (숫자·날짜·가격은 tabular-nums)
+   - 정렬 칩(최저가순/비행시간순)은 밑줄 없는 세그먼트 pill 토글
    ========================================================================== */
 
 :root {
   /* surface */
-  --canvas: #F6F8FB;
+  --canvas: #F4F7FB;
   --surface: #FFFFFF;
-  --surface-2: #FBFCFE;
-  --surface-3: #F2F6FB;
-  --hairline: #E8EDF4;
-  --hairline-strong: #DAE2EC;
+  --surface-2: #F8FAFC;
+  --surface-3: #EEF3F9;
+  --hairline: #E6ECF3;
+  --hairline-strong: #D4DFEC;
   /* ink */
   --ink: #0E1726;
-  --ink-2: #38445A;
-  --muted: #5C6A7C;
-  --faint: #697687;
-  /* accent (restrained slate blue) */
+  --ink-2: #334155;
+  --muted: #526175;
+  --faint: #64748B;
+  /* Incheon navy / accent */
+  --navy: #132C4A;
+  --navy-deep: #0B2038;
   --accent: #1B5E9E;
   --accent-deep: #123E6B;
   --accent-soft: #EFF5FC;
   --accent-line: #C9DCF0;
-  /* deal (rose — only for a genuinely cheaper 뜨자고 price) */
-  --deal-ink: #B01F45;
-  --deal-bg: #FFF4F5;
-  --deal-line: #F6D5DB;
-  /* micro pills (직항 · 경유 · 직항 대안 — same geometry, colour only) */
-  --direct-bg: #F0F7F3;
-  --direct-line: #D8E9DF;
-  --direct-ink: #2E6B4F;
-  --direct-dot: #4E9C77;
-  --transfer-bg: #FDF6EC;
-  --transfer-line: #EFE1CB;
-  --transfer-ink: #8A5A1E;
-  --transfer-dot: #C98A2E;
-  --alt-bg: #EFF4FB;
-  --alt-line: #D8E3F2;
-  --alt-ink: #1B5E9E;
-  --alt-dot: #4B86C4;
+  --price-ink: #123E6B;
+  /* lowest route highlight */
+  --lowest-bg: #EAF3FF;
+  --lowest-line: #BFDBFE;
+  --lowest-accent: #2563EB;
+  --hover-row: #EFF6FF;
+  /* micro pills */
+  --direct-bg: #E7F8F0;
+  --direct-line: #A7E5C6;
+  --direct-ink: #0F6B47;
+  --direct-dot: #22A06B;
+  --transfer-bg: #FFF5E0;
+  --transfer-line: #F3D38B;
+  --transfer-ink: #8A4E0B;
+  --transfer-dot: #D4881A;
+  --alt-bg: #EAF3FF;
+  --alt-line: #BFDBFE;
+  --alt-ink: #1B4F8A;
+  --alt-dot: #3B82F6;
+  /* Tteujago board — cool rose, non-yellow */
+  --tt-bg: #FFF4F6;
+  --tt-bg-2: #FFE9EE;
+  --tt-line: #FECDD3;
+  --tt-line-soft: #FBD5DB;
+  --tt-accent: #E11D48;
+  --tt-ink: #BE123C;
+  --tt-ink-deep: #881337;
+  --tt-muted: #7F1D1D;
+  /* deal / rose accents */
+  --deal-ink: #BE123C;
+  --deal-bg: #FFF4F6;
+  --deal-line: #FECDD3;
   /* pastel airport-code badges (per region) */
   --jp-bg: #FDF0F3;
   --jp-line: #F3D7DE;
@@ -58,11 +77,11 @@
   --am-bg: #EFF5FB;
   --am-line: #D3E2F0;
   --am-ink: #14548C;
-  /* type */
-  --font-display: 'Barlow Condensed', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Barlow Condensed', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-ui: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
-    'Malgun Gothic', sans-serif;
+  /* type — Pretendard everywhere */
+  --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-display: var(--font-ui);
+  --font-mono: var(--font-ui);
   --scrim: rgba(14, 23, 38, 0.34);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -121,7 +140,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--lowest-accent);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -146,7 +165,7 @@ a {
   z-index: 200;
   padding: 9px 15px;
   border-radius: 8px;
-  background: var(--accent-deep);
+  background: var(--navy);
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 600;
@@ -160,42 +179,31 @@ a {
 
 .wrap {
   width: 100%;
-  max-width: 720px;
+  max-width: 1120px;
   margin: 0 auto;
   padding-left: 16px;
   padding-right: 16px;
 }
 
-/* 숫자(가격·날짜·시간·개수)만 모노 · tabular */
+/* numbers & dates — Pretendard tabular-nums */
 .num {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
 }
 
-/* ---------- Flat editorial header (white · hairline · no gradient, no clock) ---------- */
+/* ---------- Flat white Korean-only header ---------- */
 
 .app-header {
   position: relative;
   background: var(--surface);
   border-bottom: 1px solid var(--hairline);
-  padding-top: calc(16px + env(safe-area-inset-top, 0px));
-  padding-bottom: 14px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-bottom: 12px;
 }
 
 .header-inner {
   display: block;
-}
-
-.header-eyebrow {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 .header-row {
@@ -209,8 +217,8 @@ a {
   margin: 0;
   min-width: 0;
   font-family: var(--font-ui);
-  font-size: 21px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.035em;
   color: var(--ink);
@@ -223,17 +231,19 @@ a {
   flex: none;
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   color: var(--faint);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .header-meta .num {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Main ---------- */
@@ -243,7 +253,7 @@ main {
   padding-bottom: 2px;
 }
 
-/* ---------- Region tabs (5 equal columns · 2 lines · hairline underline) ---------- */
+/* ---------- Region tabs (5 equal columns · 2 lines) ---------- */
 
 .region-tabs-wrap {
   position: relative;
@@ -262,7 +272,7 @@ main {
   appearance: none;
   -webkit-appearance: none;
   min-width: 0;
-  min-height: 48px;
+  min-height: 46px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -277,7 +287,7 @@ main {
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
@@ -289,13 +299,13 @@ main {
 }
 
 .region-tab:active {
-  color: var(--accent-deep);
+  color: var(--navy);
 }
 
 .region-tab.is-active {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-  font-weight: 600;
+  color: #1B4F8A;
+  border-bottom-color: var(--lowest-accent);
+  font-weight: 700;
 }
 
 .region-tab.is-empty {
@@ -323,10 +333,12 @@ main {
   line-height: 1.25;
   letter-spacing: 0;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .rt-min .num {
-  font-size: 9.5px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .region-tab.is-active .rt-min {
@@ -338,7 +350,7 @@ main {
   color: var(--faint);
 }
 
-/* ---------- One-line controls: mode rail + baggage toggle ---------- */
+/* ---------- Controls: one-line segmented rails ---------- */
 
 .toolbar {
   display: flex;
@@ -349,30 +361,33 @@ main {
   margin-top: 12px;
 }
 
-.segmented {
+.segmented,
+.sort-chips {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   min-width: 0;
   padding: 3px;
-  border: 1px solid var(--hairline);
+  border: 1px solid #D8E2EE;
   border-radius: 999px;
-  background: var(--surface-3);
+  background: #E9EFF7;
 }
 
-.seg-btn {
+.seg-btn,
+.sort-chip,
+.bag-seg {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
   min-height: 34px;
-  padding: 0 13px;
+  padding: 0 12px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
   font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
@@ -380,76 +395,32 @@ main {
     box-shadow 0.15s var(--ease);
 }
 
-.seg-btn:hover {
-  color: var(--ink);
+.seg-btn:hover,
+.sort-chip:hover,
+.bag-seg:hover {
+  color: var(--navy);
 }
 
-.seg-btn.is-active {
+.seg-btn.is-active,
+.sort-chip.is-active,
+.bag-seg.is-active {
   background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.07);
+  color: var(--navy);
+  box-shadow: 0 1px 3px rgba(19, 44, 74, 0.14);
 }
 
-.baggage-toggle {
-  appearance: none;
-  -webkit-appearance: none;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--hairline);
-  background: var(--surface);
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease),
-    color 0.15s var(--ease);
+.sort-chip.is-active {
+  color: #1B4F8A;
 }
 
-.baggage-toggle::before {
-  content: "";
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--faint);
-  transition: background-color 0.15s var(--ease);
-}
-
-.baggage-toggle:hover {
-  color: var(--ink);
-  border-color: var(--hairline-strong);
-}
-
-.baggage-toggle.is-active,
-.baggage-toggle[aria-pressed="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-  color: var(--accent-deep);
-  font-weight: 600;
-}
-
-.baggage-toggle.is-active::before,
-.baggage-toggle[aria-pressed="true"]::before {
-  background: var(--accent);
-}
-
-/* ---------- Result meta line: count (left) + sort chips (right) ---------- */
-
+/* meta row: result count (left) + segmented sort pills (right) */
 .list-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-top: 10px;
+  margin-bottom: 8px;
   min-height: 30px;
 }
 
@@ -457,7 +428,7 @@ main {
   margin: 0;
   min-width: 0;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--muted);
   line-height: 1.4;
@@ -468,74 +439,65 @@ main {
 }
 
 .result-count .num {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .sort-chips {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
   margin-left: auto;
+  padding: 2px;
+  gap: 2px;
 }
 
 .sort-chip {
-  appearance: none;
-  -webkit-appearance: none;
-  min-height: 30px;
-  padding: 0;
-  border: 0;
-  border-bottom: 1.5px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 11.5px;
 }
 
-.sort-chip:hover {
-  color: var(--accent);
-}
-
-.sort-chip.is-active {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-  font-weight: 600;
-}
-
-/* ---------- Hairline white slim cards ---------- */
+/* ---------- Main departure board table ---------- */
 
 .list-card {
-  margin-top: 2px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  overflow: visible;
+  margin-top: 0;
+  background: var(--surface);
+  border: 1px solid #E1E9F2;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(19, 44, 74, 0.05);
+  overflow: hidden;
+}
+
+/* 8 columns: 국기 · 공항 · 도시 · 운항 · 일정 · 비행 · 항공사 · 가격 */
+.board-head,
+.flight-row {
+  display: grid;
+  grid-template-columns: 34px 124px minmax(96px, 1fr) 86px 146px 76px minmax(132px, 1.1fr) minmax(148px, 1.1fr);
+  column-gap: 12px;
+  align-items: center;
 }
 
 .list-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 13px 6px;
-  background: transparent;
-  border: 0;
+  margin: 0;
+  padding: 11px 18px;
+  background: var(--navy);
+  color: #D7E5F5;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
 }
 
-.list-head span:last-child {
+.board-head span {
+  white-space: nowrap;
+}
+
+.board-head .bh-flag {
+  text-align: center;
+}
+
+.board-head .bh-price {
   text-align: right;
 }
 
@@ -546,62 +508,80 @@ main {
 }
 
 .flight-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0 10px;
-  min-height: 64px;
-  margin-bottom: 6px;
-  padding: 11px 13px;
+  min-height: 58px;
+  padding: 12px 18px;
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border-bottom: 1px solid var(--hairline);
   cursor: pointer;
-  transition: border-color 0.14s var(--ease), background-color 0.14s var(--ease);
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
 
+.flight-row:last-child {
+  border-bottom: 0;
+}
+
+.flight-row:nth-child(even) {
+  background: #F8FAFC;
+}
+
 .flight-row:hover {
-  border-color: var(--hairline-strong);
+  background: var(--hover-row);
+}
+
+/* #1 cheapest route under current mode & baggage: light blue tint + 3px left accent */
+.flight-row.is-lowest {
+  background: var(--lowest-bg);
+  border-top: 1px solid var(--lowest-line);
+  border-bottom: 1px solid var(--lowest-line);
+  box-shadow: inset 3px 0 0 var(--lowest-accent);
+}
+
+.flight-row.is-lowest:hover {
+  background: #E1EEFF;
 }
 
 .flight-row:active {
-  background: var(--surface-2);
-}
-
-.flight-row.is-lowest {
-  border-color: var(--accent-line);
+  background: #E8F2FF;
 }
 
 .flight-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--lowest-accent);
+  outline-offset: -2px;
 }
 
-/* line 1 — airport code · city · stop pill | price */
-.fc-top {
-  flex: 1 1 auto;
-  min-width: 0;
+/* 1. 국기 */
+.fc-flag {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* 2. 공항 */
+.fc-airport {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .fc-code {
   flex: none;
-  width: 42px;
-  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  min-width: 42px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 7px;
   border: 1px solid var(--am-line);
   background: var(--am-bg);
   color: var(--am-ink);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -630,16 +610,26 @@ main {
   color: var(--am-ink);
 }
 
+.fc-airport-name {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3. 도시 */
 .fc-city {
   min-width: 0;
-  display: flex;
-  align-items: baseline;
 }
 
 .fc-city-name {
+  display: block;
   font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.025em;
   line-height: 1.25;
@@ -648,24 +638,23 @@ main {
   text-overflow: ellipsis;
 }
 
+/* 4. 운항 */
 .fc-badge {
-  flex: none;
   display: flex;
   align-items: center;
 }
 
-/* unified micro pills (직항 · 경유 · 직항 대안) */
 .tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 20px;
-  padding: 0 7px;
+  height: 22px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 999px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -677,8 +666,8 @@ main {
 .tag-alt::before {
   content: "";
   flex: none;
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
 }
 
@@ -715,7 +704,7 @@ main {
 .tag-lcc {
   background: #F3F5F9;
   border-color: #E4E9F1;
-  color: #566274;
+  color: #526175;
 }
 
 .tag-fsc {
@@ -730,10 +719,56 @@ main {
   color: #584A93;
 }
 
-/* price block */
+/* 5~7. 일정 · 비행 · 항공사
+   데스크톱에서는 display:contents로 3개 열에 바로 배치, 모바일에서는 2번째 줄 한 줄 */
+.fc-meta {
+  display: contents;
+}
+
+.fc-dates,
+.fc-dur,
+.fc-airline {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.fc-dates {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-dates .num {
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-dur {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-airline {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 8. 가격 */
 .fc-price {
-  flex: none;
-  margin-left: auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -741,23 +776,29 @@ main {
   text-align: right;
 }
 
-.fc-amount {
+.fc-price-main {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 14.5px;
-  font-weight: 600;
+  min-width: 0;
+}
+
+.fc-amount {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--ink);
+  color: var(--price-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .fc-amount.is-label {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
   white-space: normal;
@@ -768,113 +809,278 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 16px;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: var(--accent-deep);
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #1D4ED8;
   color: #FFFFFF;
   font-family: var(--font-ui);
-  font-size: 9.5px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .fc-price-sub {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 500;
-  line-height: 1.35;
-  color: var(--faint);
+  line-height: 1.3;
+  color: var(--muted);
   letter-spacing: -0.01em;
-  max-width: 100%;
-  white-space: normal;
-  text-align: right;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .fc-price-sub .num {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* line 2 — exact example dates · duration · Korean airline */
-.fc-sub {
-  flex: 1 1 100%;
-  min-width: 0;
-  margin-top: 5px;
+/* ---------- Separate 뜨자고 땡처리 rose board ---------- */
+
+.tteujago-board {
+  margin-top: 16px;
+  background: var(--tt-bg);
+  border: 1.5px solid var(--tt-line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(190, 18, 60, 0.06);
+}
+
+.tt-board-head {
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--tt-line);
+}
+
+.tt-board-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tt-board-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--tt-ink);
+}
+
+.tt-board-title::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--tt-accent);
+}
+
+.tt-board-count {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #FFE4E8;
+  border: 1px solid var(--tt-line);
+  color: var(--tt-ink);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tt-board-sub {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--tt-muted);
+  word-break: keep-all;
+}
+
+.tt-col-head,
+.tt-row {
+  display: grid;
+  grid-template-columns: 34px 58px minmax(72px, 0.7fr) 58px minmax(96px, 0.9fr) 82px minmax(110px, 0.9fr) minmax(150px, 1.1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+
+.tt-col-head {
+  padding: 8px 18px;
+  background: #FFE8EC;
+  border-bottom: 1px solid var(--tt-line);
+  color: #9F1239;
   font-size: 11px;
-  font-weight: 450;
-  line-height: 1.35;
-  letter-spacing: -0.005em;
-  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.tt-col-head span {
+  white-space: nowrap;
+}
+
+.tt-col-head span:first-child {
+  text-align: center;
+}
+
+.tt-col-head span:last-child {
+  text-align: right;
+}
+
+.tt-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tt-row {
+  min-height: 52px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--tt-line-soft);
+  cursor: pointer;
+  transition: background-color 0.14s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tt-row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tt-row:nth-child(even) {
+  background: transparent;
+}
+
+.tt-row:hover {
+  background: #FFE6EC;
+}
+
+.tt-row:last-child {
+  border-bottom: 0;
+}
+
+.tt-row:focus-visible {
+  outline: 2px solid var(--tt-ink);
+  outline-offset: -2px;
+}
+
+.tt-flag {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+}
+
+.tt-code {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  border: 1px solid var(--tt-line);
+  color: var(--tt-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-city {
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.fc-sub .fc-dates {
-  color: var(--ink-2);
-  font-weight: 500;
-}
-
-.fc-sub .fc-dates .num {
-  font-size: 11px;
-  letter-spacing: -0.01em;
-}
-
-.fc-sub .fc-dur {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  color: var(--muted);
-}
-
-.fc-sub .fc-airline {
-  color: var(--muted);
-}
-
-/* line 3 — 뜨자고 cheaper only */
-.fc-deal {
-  flex: 1 1 100%;
+.tt-badge {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: 5px;
 }
 
-.fc-tt {
+.tt-depart {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tt-ink-deep);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tt-disc {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
-  height: 19px;
+  justify-content: center;
+  height: 21px;
   padding: 0 7px;
   border-radius: 999px;
-  border: 1px solid var(--deal-line);
-  background: var(--deal-bg);
-  color: var(--deal-ink);
+  background: #FFE4E6;
+  border: 1px solid #FDA4AF;
+  color: var(--tt-ink);
   font-family: var(--font-ui);
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  font-size: 10.5px;
+  font-weight: 700;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.fc-tt .num {
-  font-size: 9.5px;
-}
-
-.fc-tt-disc {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  color: var(--deal-ink);
+.tt-price {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.tt-compare {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tt-compare.is-cheaper {
+  background: var(--tt-ink);
+  border: 1px solid var(--tt-ink);
+  color: #FFFFFF;
+}
+
+.tt-compare.is-ref {
+  background: #FFFFFF;
+  border: 1px solid #E2C7CE;
+  color: #6B4A52;
 }
 
 /* ---------- Empty state ---------- */
@@ -906,9 +1112,9 @@ main {
   -webkit-appearance: none;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--navy);
   border-radius: 8px;
-  background: var(--ink);
+  background: var(--navy);
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 600;
@@ -962,7 +1168,7 @@ main {
 }
 
 #legendDate {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -981,7 +1187,7 @@ main {
 }
 
 .site-footer #footerDate {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1074,8 +1280,15 @@ main {
 .detail-hero {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
   padding-right: 44px;
+}
+
+.detail-flag {
+  flex: none;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 22px;
+  line-height: 1;
 }
 
 .detail-code {
@@ -1090,11 +1303,12 @@ main {
   border: 1px solid var(--am-line);
   background: var(--am-bg);
   color: var(--am-ink);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .detail-body[data-region="일본"] .detail-code {
@@ -1133,17 +1347,17 @@ main {
   column-gap: 7px;
   font-family: var(--font-ui);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
   color: var(--ink);
 }
 
 .detail-title-en {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--muted);
   text-transform: uppercase;
 }
@@ -1182,9 +1396,9 @@ main {
 .fare-label {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--muted);
 }
 
@@ -1194,12 +1408,12 @@ main {
 
 .fare-price {
   margin: 4px 0 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  color: var(--ink);
+  color: var(--price-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1267,7 +1481,7 @@ main {
   margin: 18px 0 8px;
   font-family: var(--font-ui);
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
@@ -1381,8 +1595,8 @@ main {
 .action-btn.is-primary {
   grid-column: 1 / -1;
   padding: 0 14px;
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--navy);
+  border-color: var(--navy);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
@@ -1397,6 +1611,34 @@ main {
 .action-btn .ext {
   font-size: 10.5px;
   opacity: 0.6;
+}
+
+.action-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.action-btn.is-sub {
+  min-height: 40px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border-color: var(--hairline-strong);
+  color: var(--ink-2);
+}
+
+.action-btn.is-sub:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+}
+
+.static-route-actions {
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.static-route-actions .detail-actions {
+  margin-top: 12px;
 }
 
 /* ---------- 뜨자고 땡처리 comparison box (detail) ---------- */
@@ -1448,17 +1690,18 @@ main {
   border: 1px solid var(--deal-line);
   background: #FFFFFF;
   color: var(--deal-ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .detail-tt-price {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -1525,22 +1768,17 @@ main {
   }
 
   .app-header {
-    padding-top: calc(20px + env(safe-area-inset-top, 0px));
-    padding-bottom: 16px;
-  }
-
-  .header-eyebrow {
-    font-size: 11.5px;
-    letter-spacing: 0.2em;
-    margin-bottom: 7px;
+    padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    padding-bottom: 14px;
   }
 
   .app-title {
-    font-size: 23px;
+    font-size: 22px;
   }
 
-  .header-meta {
-    font-size: 11px;
+  .header-meta,
+  .header-meta .num {
+    font-size: 11.5px;
   }
 
   main {
@@ -1548,29 +1786,7 @@ main {
   }
 
   .region-tab {
-    min-height: 50px;
-  }
-
-  .flight-row {
-    padding: 12px 15px;
-    min-height: 66px;
-  }
-
-  .fc-city-name {
-    font-size: 15px;
-  }
-
-  .fc-amount {
-    font-size: 15.5px;
-  }
-
-  .fc-sub {
-    font-size: 11.5px;
-  }
-
-  .list-head {
-    padding-left: 15px;
-    padding-right: 15px;
+    min-height: 48px;
   }
 
   .site-footer {
@@ -1605,22 +1821,382 @@ main {
   }
 }
 
+/* compact desktop / tablet table (768–1023px): all 8 columns, zero page overflow */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .board-head,
+  .flight-row {
+    grid-template-columns: 26px 74px minmax(0, 0.9fr) 64px 102px 56px minmax(0, 1.35fr) minmax(0, 1.05fr);
+    column-gap: 6px;
+  }
+
+  .list-head {
+    padding: 9px 10px;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .flight-row {
+    min-height: 52px;
+    padding: 10px 10px;
+  }
+
+  .fc-flag {
+    font-size: 17px;
+  }
+
+  .fc-airport-name {
+    display: none;
+  }
+
+  .fc-code {
+    min-width: 36px;
+    height: 24px;
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+
+  .fc-city-name {
+    font-size: 13px;
+  }
+
+  .tag {
+    height: 20px;
+    padding: 0 6px;
+    gap: 3px;
+    font-size: 10px;
+  }
+
+  .tag-direct::before,
+  .tag-transfer::before,
+  .tag-alt::before {
+    width: 4px;
+    height: 4px;
+  }
+
+  .fc-dates,
+  .fc-dates .num,
+  .fc-dur,
+  .fc-airline {
+    font-size: 11.5px;
+  }
+
+  .fc-amount {
+    font-size: 13.5px;
+  }
+
+  .fc-lowest {
+    height: 16px;
+    padding: 0 5px;
+    font-size: 9px;
+  }
+
+  .fc-price-sub {
+    font-size: 9px;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .fc-price-sub .num {
+    font-size: 9px;
+  }
+
+  /* Tteujago board compact desktop */
+  .tt-col-head,
+  .tt-row {
+    grid-template-columns: 26px 42px minmax(0, 0.75fr) 50px minmax(0, 0.85fr) 70px minmax(0, 0.85fr) minmax(0, 1.2fr);
+    column-gap: 6px;
+  }
+
+  .tt-col-head {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .tt-row {
+    min-height: 48px;
+    padding: 9px 10px;
+  }
+
+  .tt-flag {
+    font-size: 17px;
+  }
+
+  .tt-code {
+    min-width: 36px;
+    height: 22px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+
+  .tt-city {
+    font-size: 12.5px;
+  }
+
+  .tt-depart,
+  .tt-price {
+    font-size: 12px;
+  }
+
+  .tt-disc,
+  .tt-compare {
+    height: 19px;
+    padding: 0 6px;
+    font-size: 9px;
+  }
+}
+
+/* mobile / narrow (<768px): tight 2-line airport row */
+@media (max-width: 767px) {
+  .board-head {
+    display: none;
+  }
+
+  .list-card {
+    border-radius: 12px;
+  }
+
+  .flight-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "flag airport city badge price"
+      "meta meta meta meta meta";
+    align-items: center;
+    column-gap: 7px;
+    row-gap: 5px;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+
+  .fc-flag {
+    grid-area: flag;
+    font-size: 18px;
+  }
+
+  .fc-airport {
+    grid-area: airport;
+  }
+
+  .fc-airport-name {
+    display: none;
+  }
+
+  .fc-code {
+    min-width: 36px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .fc-city {
+    grid-area: city;
+  }
+
+  .fc-city-name {
+    font-size: 14px;
+  }
+
+  .fc-badge {
+    grid-area: badge;
+  }
+
+  .tag {
+    height: 20px;
+    padding: 0 6px;
+    gap: 3px;
+    font-size: 10.5px;
+  }
+
+  .tag-direct::before,
+  .tag-transfer::before,
+  .tag-alt::before {
+    width: 4px;
+    height: 4px;
+  }
+
+  .fc-meta {
+    grid-area: meta;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .fc-dates,
+  .fc-dates .num {
+    flex: none;
+    font-size: 11px;
+  }
+
+  .fc-dur {
+    flex: none;
+    font-size: 11px;
+  }
+
+  .fc-airline {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fc-dur::before,
+  .fc-airline::before {
+    content: "·";
+    margin: 0 4px;
+    color: #94A3B8;
+    font-weight: 700;
+  }
+
+  .fc-price {
+    grid-area: price;
+    align-self: center;
+    text-align: right;
+  }
+
+  .fc-amount {
+    font-size: 14px;
+  }
+
+  .fc-lowest {
+    height: 16px;
+    padding: 0 5px;
+    font-size: 9px;
+  }
+
+  .fc-price-sub,
+  .fc-price-sub .num {
+    font-size: 9.5px;
+  }
+
+  /* Tteujago board mobile 2-line row */
+  .tteujago-board {
+    margin-top: 14px;
+    border-radius: 12px;
+  }
+
+  .tt-board-head {
+    padding: 12px 12px 9px;
+  }
+
+  .tt-board-title {
+    font-size: 15px;
+  }
+
+  .tt-board-sub {
+    font-size: 11px;
+  }
+
+  .tt-col-head {
+    display: none;
+  }
+
+  .tt-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "flag code city badge price"
+      "depart depart disc compare compare";
+    align-items: center;
+    column-gap: 7px;
+    row-gap: 5px;
+    min-height: 0;
+    padding: 9px 12px;
+  }
+
+  .tt-flag {
+    grid-area: flag;
+    font-size: 18px;
+  }
+
+  .tt-code {
+    grid-area: code;
+    min-width: 36px;
+    height: 22px;
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+
+  .tt-city {
+    grid-area: city;
+    font-size: 14px;
+  }
+
+  .tt-badge {
+    grid-area: badge;
+  }
+
+  .tt-price {
+    grid-area: price;
+    justify-self: end;
+    font-size: 14px;
+  }
+
+  .tt-depart {
+    grid-area: depart;
+    font-size: 11px;
+  }
+
+  .tt-disc {
+    grid-area: disc;
+    height: 19px;
+    padding: 0 6px;
+    font-size: 9.5px;
+  }
+
+  .tt-compare {
+    grid-area: compare;
+    justify-self: end;
+    height: 20px;
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+}
+
+/* phone compact controls (fits 360px–390px one line) */
+@media (max-width: 420px) {
+  .seg-btn,
+  .bag-seg {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .sort-chip {
+    min-height: 27px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}
+
+/* ≤359px extra compact fallback */
 @media (max-width: 359px) {
+  .wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
   .header-row {
     flex-wrap: wrap;
     row-gap: 2px;
   }
 
   .app-title {
-    font-size: 19px;
+    font-size: 18px;
   }
 
-  .header-meta {
-    font-size: 9.5px;
-  }
-
+  .header-meta,
   .header-meta .num {
-    font-size: 9.5px;
+    font-size: 10px;
   }
 
   .region-tabs {
@@ -1636,63 +2212,92 @@ main {
     font-size: 9px;
   }
 
-  .seg-btn {
-    padding: 0 9px;
-    font-size: 11.5px;
-  }
-
-  .baggage-toggle {
-    padding: 0 9px;
-    font-size: 10.5px;
-  }
-
-  .sort-chip {
+  .seg-btn,
+  .bag-seg {
+    min-height: 30px;
+    padding: 0 6px;
     font-size: 10px;
   }
 
-  .flight-row {
-    padding: 10px 11px;
-    gap: 0 8px;
+  .sort-chip {
+    min-height: 25px;
+    padding: 0 7px;
+    font-size: 10px;
   }
 
-  .fc-top {
-    gap: 7px;
+  .result-count {
+    font-size: 10.5px;
+  }
+
+  .flight-row {
+    padding: 9px 10px;
+    column-gap: 6px;
+  }
+
+  .fc-flag {
+    font-size: 16px;
   }
 
   .fc-code {
-    width: 36px;
-    height: 27px;
-    border-radius: 7px;
-    font-size: 12.5px;
+    min-width: 32px;
+    height: 22px;
+    padding: 0 4px;
+    font-size: 11px;
   }
 
   .fc-city-name {
     font-size: 12.5px;
   }
 
-  .fc-amount {
-    font-size: 13px;
-  }
-
-  .fc-sub {
-    font-size: 10px;
-  }
-
-  .fc-sub .fc-dates .num {
-    font-size: 10px;
-  }
-
-  .fc-tt,
-  .fc-tt .num,
-  .fc-tt-disc {
-    font-size: 9px;
-  }
-
   .tag {
     height: 18px;
     padding: 0 5px;
-    gap: 3px;
     font-size: 9.5px;
+  }
+
+  .fc-dates,
+  .fc-dates .num,
+  .fc-dur,
+  .fc-airline {
+    font-size: 10px;
+  }
+
+  .fc-amount {
+    font-size: 12.5px;
+  }
+
+  .fc-lowest {
+    height: 15px;
+    padding: 0 4px;
+    font-size: 8.5px;
+  }
+
+  .fc-price-sub,
+  .fc-price-sub .num {
+    font-size: 8.5px;
+  }
+
+  .tt-board-head {
+    padding: 10px 10px 8px;
+  }
+
+  .tt-row {
+    padding: 8px 10px;
+    column-gap: 6px;
+  }
+
+  .tt-city {
+    font-size: 12.5px;
+  }
+
+  .tt-price {
+    font-size: 12.5px;
+  }
+
+  .tt-depart,
+  .tt-disc,
+  .tt-compare {
+    font-size: 9px;
   }
 
   .detail-fares {
@@ -1719,113 +2324,4 @@ main {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
-}
-
-/* v3.4.1 secondary deal source links (뜨자고 / 에어모아 — site bundle only) */
-.action-row-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.action-btn.is-sub {
-  min-height: 40px;
-  font-size: 12.5px;
-  background: var(--surface-2);
-  border-color: var(--hairline-strong);
-  color: var(--ink-2);
-}
-
-.action-btn.is-sub:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-  color: var(--accent-deep);
-}
-
-/* v4.1: 투박한 모노 폰트 제거 → Pretendard 산뜻한 토스/현대카드 결 + 컬러 포인트 복원 + 컴팩트 1행 균형 */
-:root {
-  --font-display: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-body {
-  font-family: var(--font-ui);
-  background: #F4F7FB;
-}
-.hdr, .board-header, .app-header {
-  background: #FFFFFF;
-  border-bottom: 1px solid #E8EDF4;
-}
-.hdr-eyebrow, .eyebrow {
-  color: #2563EB !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.12em !important;
-}
-.hdr-title, h1 {
-  font-weight: 700 !important;
-  letter-spacing: -0.025em !important;
-  color: #0F172A !important;
-}
-.num, .fc-price, .price, .rt-price, .rt-tab-price {
-  font-family: var(--font-ui) !important;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em !important;
-}
-/* 지역 탭 활성 언더라인 산뜻한 블루 */
-.region-tab.is-active, .rt-tab.is-active {
-  color: #1D4ED8 !important;
-  border-bottom-color: #2563EB !important;
-}
-.region-tab.is-active::after, .rt-tab.is-active::after {
-  background: #2563EB !important;
-}
-/* 가격에 생기 있는 딥 블루 + 최저가 필 */
-.fc-price {
-  color: #1B5E9E !important;
-  font-size: 16.5px !important;
-  font-weight: 700 !important;
-}
-.fc-lowest {
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
-  color: #FFFFFF !important;
-  font-weight: 700 !important;
-  font-size: 10.5px !important;
-  padding: 2px 7px !important;
-  border-radius: 999px !important;
-}
-/* 직항/경유 배지 생기 복원 */
-.fc-stop.is-direct, .pill--direct {
-  background: #ECFDF5 !important;
-  color: #047857 !important;
-  border: 1px solid #A7F3D0 !important;
-}
-.fc-stop.is-stopover, .pill--stop {
-  background: #FFFBEB !important;
-  color: #B45309 !important;
-  border: 1px solid #FDE68A !important;
-}
-/* 카드 위아래 여백 슬림하게 + 서브라인 정돈 */
-.fc-card, .flight-row, .route-card {
-  padding: 11px 14px !important;
-  border-radius: 14px !important;
-  border-color: #E6ECF4 !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-}
-.fc-sub, .route-sub {
-  font-family: var(--font-ui) !important;
-  font-size: 12px !important;
-  color: #64748B !important;
-  letter-spacing: -0.01em !important;
-  margin-top: 2px !important;
-}
-.fc-code, .airport-code {
-  font-family: var(--font-ui) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.02em !important;
-}
-/* 데스크톱에서 카드가 너무 가로로 뚱뚱하게 늘어나지 않게 깔끔한 중앙 폭 유지 */
-.wrap, .container, main {
-  max-width: 680px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
 }

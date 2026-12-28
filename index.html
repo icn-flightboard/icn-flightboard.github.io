@@ -3,19 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F6F8FB">
+  <meta name="theme-color" content="#F4F7FB">
   <meta name="color-scheme" content="light">
   <title>인천 출발 최저가 항공편</title>
-  <meta name="description" content="인천(ICN) 출발 인기 도시 왕복 최저가 항공편 18개 노선을 깔끔한 에디토리얼 보드로 한눈에 비교하는 스냅샷. 2026-12-28 Google Flights 실측.">
+  <meta name="description" content="인천(ICN) 출발 인기 도시 왕복 최저가 항공편 18개 노선을 밝은 공항 출발 시간표 보드로 한눈에 비교하는 스냅샷. 2026-12-28 Google Flights 실측.">
   <meta property="og:title" content="인천 출발 최저가 항공편 · ICN">
   <meta property="og:description" content="인천(ICN) 출발 왕복 최저가 18개 노선 · Google Flights 2026-12-28 실측 스냅샷">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231B5E9E'/%3E%3Cpath d='M13 35l38-17-13 36-7-13z' fill='%23FFFFFF'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,7 +20,6 @@
 
   <header class="app-header">
     <div class="wrap header-inner">
-      <p id="headerEyebrow" class="header-eyebrow">ICN DEPARTURES</p>
       <div class="header-row">
         <h1 class="app-title">인천 출발 최저가</h1>
         <p id="statusText" class="header-meta">2026-12-28 기준 · 18개 노선</p>
@@ -42,7 +38,11 @@
         <button class="seg-btn" type="button" data-mode="direct" aria-pressed="false" aria-label="직항만 — 직항 노선만 보기">직항</button>
         <button class="seg-btn" type="button" data-mode="transfers" aria-pressed="false" aria-label="경유 — 최저가가 경유인 노선만 보기">경유</button>
       </div>
-      <button id="baggageToggle" class="baggage-toggle" type="button" aria-pressed="false" title="수하물 15kg 참고 요금 합산 (기본 OFF)">수하물 +15kg</button>
+      <div id="baggageBar" class="segmented baggage-bar" role="group" aria-label="수하물 15kg 포함 기준">
+        <button class="bag-seg is-active" type="button" data-baggage="none" aria-pressed="true" aria-label="수하물 없음 — 기내 수하물만">없음</button>
+        <button class="bag-seg" type="button" data-baggage="oneway" aria-pressed="false" aria-label="수하물 15kg 편도 — 편도 위탁 수하물 참고가 합산">15kg 편도</button>
+        <button class="bag-seg" type="button" data-baggage="roundtrip" aria-pressed="false" aria-label="수하물 15kg 왕복 — 왕복 위탁 수하물 참고가 합산">15kg 왕복</button>
+      </div>
     </section>
 
     <div class="list-meta">
@@ -54,9 +54,15 @@
     </div>
 
     <section id="listCard" class="list-card" aria-label="인천 출발 최저가 노선 목록">
-      <div class="list-head" aria-hidden="true">
-        <span>목적지 · 공항</span>
-        <span>왕복 최저가</span>
+      <div class="list-head board-head" aria-hidden="true">
+        <span class="bh-flag">국기</span>
+        <span class="bh-airport">공항</span>
+        <span class="bh-city">도시</span>
+        <span class="bh-stop">운항</span>
+        <span class="bh-dates">일정</span>
+        <span class="bh-dur">비행</span>
+        <span class="bh-airline">항공사</span>
+        <span class="bh-price">가격</span>
       </div>
       <ul id="flightList" class="rows" aria-label="인천 출발 최저가 노선"></ul>
     </section>
@@ -67,7 +73,28 @@
       <button id="resetFilters" class="reset-btn" type="button">필터 초기화</button>
     </div>
 
-    <p id="legendNote" class="legend-line"><span class="lg lg-direct">직항</span><span class="lg-sep"> · </span><span class="lg lg-transfer">경유</span><span class="lg-sep"> · </span><span class="lg lg-alt">직항 대안</span>(직항만 보기 시) | Google Flights <time id="legendDate" datetime="2026-12-28">2026-12-28</time> 실측 · 예매 전 수하물 포함 총액 재확인<span id="baggageLegend" class="lg-baggage" data-text=" · 수하물 +15kg은 LCC 사전구매 참고치(일본 +8만·동남아 +12만, 진에어·FSC +0원) · 피치항공은 20kg 기준 상이(별도 확인 권장) · 귀국편 통화·운임별 상이" hidden></span></p>
+    <section id="tteujagoBoard" class="tteujago-board" aria-label="뜨자고 땡처리 특가" hidden>
+      <div class="tt-board-head">
+        <div class="tt-board-title-row">
+          <h2 class="tt-board-title">뜨자고 땡처리</h2>
+          <span id="tteujagoCount" class="tt-board-count">6개 노선</span>
+        </div>
+        <p class="tt-board-sub">구글 플라이트 기준 일정과 출발일·항공사·수하물 조건이 다른 임박 특가입니다 (통상 위탁 15kg 포함 확인 권장)</p>
+      </div>
+      <div class="tt-col-head" aria-hidden="true">
+        <span>국기</span>
+        <span>공항</span>
+        <span>도시</span>
+        <span>유형</span>
+        <span>출발일</span>
+        <span>할인</span>
+        <span>가격</span>
+        <span>구글 비교</span>
+      </div>
+      <ul id="tteujagoList" class="tt-rows" aria-label="뜨자고 땡처리 노선 목록"></ul>
+    </section>
+
+    <p id="legendNote" class="legend-line"><span class="lg lg-direct">직항</span><span class="lg-sep"> · </span><span class="lg lg-transfer">경유</span><span class="lg-sep"> · </span><span class="lg lg-alt">직항 대안</span>(직항만 보기 시) | Google Flights <time id="legendDate" datetime="2026-12-28">2026-12-28</time> 실측 · 예매 전 수하물 포함 총액 재확인<span id="baggageLegend" class="lg-baggage" data-text=" · 수하물 15kg 왕복 참고치: LCC 왕복 사전구매(일본 +8만·동남아 +12만, 진에어·FSC +0원) · 피치항공은 20kg 기준 상이(별도 확인 권장) · 귀국편 통화·운임별 상이" hidden></span></p>
   </main>
 
   <footer class="site-footer">

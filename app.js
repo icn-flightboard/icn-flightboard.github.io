@@ -1,12 +1,12 @@
-/* 인천국제공항 출발 최저가 항공편 v4.0 — 클린 에디토리얼 플라이트보드
- * 플랫 화이트/아이스 헤더(ICN DEPARTURES · 인천 출발 최저가 · 기준일/노선 수) — 검색창·시계 없음
- * 3역할 타이포: Barlow Condensed(디스플레이·공항 코드) / JetBrains Mono(가격·날짜·시간) / Pretendard(한글 UI)
- * 5등분 2줄 권역 탭 · 한 줄 컨트롤(전체/직항/경유 + 수하물 +15kg 토글) · 메타 줄 정렬 칩
- * 아이스 캔버스 위 하얀 라운드 슬림 카드 · 권역별 파스텔 공항 코드 배지 · 통일 마이크로 필
- * 각 노선 행 서브라인에 실제 예시 일정 날짜 범위(예: 2/16~2/20 (4박)) · 비행시간 · 한글 항공사명 표시
- * 뜨자고 땡처리 칩은 현재 표시가보다 실제로 쌀 때만 표시하고, 뜨자고가 표시한 할인율(최대 N%↓)을 함께 표기
+/* 인천국제공항 출발 최저가 항공편 v5.0 — 밝은 공항 출발 시간표 테이블
+ * 데스크톱(>=768px): 정확히 8열 출발 시간표 — 국기 · 공항 · 도시 · 운항 · 일정 · 비행 · 항공사 · 가격
+ * 모바일(<768px): 국기+공항코드+도시+운항 pill / 가격 | 일정 · 비행 · 항공사 2줄 공항 행
+ * 최저가(현재 모드·수하물 기준 동적 계산) 행은 연한 블루(#EAF3FF) + 왼쪽 3px 액센트 + '최저' pill
+ * 메인 테이블은 Google Flights 가격만 깔끔하게(땡처리 pill 없음) — 뜨자고 땡처리는 아래 별도 로즈 보드
+ * 수하물 3단계 세그먼트: 없음(+0원) / 15kg 편도(왕복 참고치의 절반) / 15kg 왕복(LCC 사전구매 참고치)
+ * 피치항공 20kg 기준 상이 · FSC·진에어 +0원 · 장거리 LCC·혼합 운임은 수하물 별도 확인
+ * 뜨자고 땡처리 보드: data.js의 실제 6개 노선, 출발일·뜨자고 자체 할인율·구글 대비 차액을 있는 그대로 표시
  * 표시하는 가격·항공사·시간·날짜는 모두 data.js의 2026-12-28 Google Flights 실측값만 사용합니다.
- * 수하물 +15kg 금액은 토글 ON일 때만 더하는 사전구매 참고치이며 실제 결제 전 운임별 재확인이 필요합니다.
  */
 (function () {
   'use strict';
@@ -42,23 +42,53 @@
     'Trinity Airways': '트리니티항공'
   };
 
-  /* 수하물 +15kg 참고치 (토글 ON일 때만 합산 · 실제 결제 전 운임별 재확인) */
-  var BAGGAGE_JPN_KRW = 80000;
-  var BAGGAGE_SEA_KRW = 120000;
-  var BAGGAGE_LEGEND = ' · 수하물 +15kg은 LCC 사전구매 참고치(일본 +8만·동남아 +12만, 진에어·FSC +0원) · 피치항공은 20kg 기준 상이(별도 확인 권장) · 귀국편 통화·운임별 상이';
-  /* 피치항공(Peach): 국적 LCC 15kg 기준과 달라 20kg 단위 판매 — +8만 참고치는 유지하되 별도 확인 메모 */
+  /* 18개 노선 목적지 국가/지역 국기 이모지 — 실제 국가와 정확히 일치 */
+  var COUNTRY_FLAG = {
+    '일본': '🇯🇵',
+    '대만': '🇹🇼',
+    '홍콩': '🇭🇰',
+    '태국': '🇹🇭',
+    '베트남': '🇻🇳',
+    '싱가포르': '🇸🇬',
+    '인도네시아': '🇮🇩',
+    '프랑스': '🇫🇷',
+    '영국': '🇬🇧',
+    '이탈리아': '🇮🇹',
+    '미국': '🇺🇸',
+    '호주': '🇦🇺'
+  };
+  var AIRPORT_SHORT = {
+    tyo: '나리타',
+    hkg: '첵랍콕',
+    nyc: 'JFK'
+  };
+  var BAGGAGE_MODES = { none: '없음', oneway: '15kg 편도', roundtrip: '15kg 왕복' };
+  var BAGGAGE_STORAGE_KEY = 'icnFlights.baggageMode';
+  var BAGGAGE_OLD_KEY = 'icnFlights.baggage';
+
+  /* 수하물 15kg 참고치 — 왕복(roundTripAddKrw)과 편도(왕복의 절반)
+     LCC 일본 +8만/왕복 · +4만/편도, 동남아 +12만/왕복 · +6만/편도, 진에어·FSC +0원 */
+  var BAGGAGE_JPN_RT_KRW = 80000;
+  var BAGGAGE_SEA_RT_KRW = 120000;
+  var BAGGAGE_JPN_OW_KRW = BAGGAGE_JPN_RT_KRW / 2;
+  var BAGGAGE_SEA_OW_KRW = BAGGAGE_SEA_RT_KRW / 2;
+  var BAGGAGE_LEGEND_BY_MODE = {
+    none: '',
+    oneway: ' · 수하물 15kg 편도 참고치: 왕복 참고치의 절반(일본 +4만·동남아 +6만, 진에어·FSC +0원) · 피치항공은 20kg 기준 상이(별도 확인 권장) · 귀국편 통화·운임별 상이',
+    roundtrip: ' · 수하물 15kg 왕복 참고치: LCC 왕복 사전구매(일본 +8만·동남아 +12만, 진에어·FSC +0원) · 피치항공은 20kg 기준 상이(별도 확인 권장) · 귀국편 통화·운임별 상이'
+  };
+  /* 피치항공(Peach): 국적 LCC 15kg 기준과 달라 20kg 단위 판매 — 참고치에 별도 확인 메모 */
   var PEACH_NAME = '피치항공';
   var PEACH_MEMO = '피치항공은 20kg 기준 상이(별도 확인 권장)';
   var PEACH_MEMO_LONG = '피치항공은 국적 LCC 15kg 기준과 달라 20kg 단위 사전구매 · 별도 확인 권장';
   var TT_GUIDE = '통상 15kg 위탁 수하물 포함 여부 확인 권장(여행사 공동구매)';
 
   var checkedDate = meta.checkedAt || '2026-12-28';
-  var state = { mode: 'all', region: ALL, sort: 'price', baggage: false };
+  var state = { mode: 'all', region: ALL, sort: 'price', baggage: 'none' };
   var lastFocus = null;
   var closeTimer = null;
 
   /* ---------- elements ---------- */
-  var headerEyebrow = document.getElementById('headerEyebrow');
   var statusText = document.getElementById('statusText');
   var legendDate = document.getElementById('legendDate');
   var footerDate = document.getElementById('footerDate');
@@ -66,13 +96,17 @@
   var modeBar = document.getElementById('modeBar');
   var modeButtons = modeBar ? Array.prototype.slice.call(modeBar.querySelectorAll('.seg-btn')) : [];
   var sortChips = document.getElementById('sortChips');
-  var baggageToggle = document.getElementById('baggageToggle');
+  var baggageBar = document.getElementById('baggageBar');
+  var bagButtons = baggageBar ? Array.prototype.slice.call(baggageBar.querySelectorAll('.bag-seg')) : [];
   var baggageLegend = document.getElementById('baggageLegend');
   var resultCount = document.getElementById('resultCount');
   var listCard = document.getElementById('listCard');
   var flightList = document.getElementById('flightList');
   var emptyState = document.getElementById('emptyState');
   var resetFilters = document.getElementById('resetFilters');
+  var tteujagoBoard = document.getElementById('tteujagoBoard');
+  var tteujagoCount = document.getElementById('tteujagoCount');
+  var tteujagoList = document.getElementById('tteujagoList');
   var modal = document.getElementById('detailModal');
   var modalBackdrop = document.getElementById('modalBackdrop');
   var modalSheet = modal ? modal.querySelector('.modal-sheet') : null;
@@ -108,7 +142,7 @@
     return (n / 10000).toFixed(1) + '만';
   }
 
-  /* 숫자(가격·날짜·시간·개수)만 JetBrains Mono로 표시하기 위한 토큰 래핑 */
+  /* 숫자(가격·날짜·시간·개수)만 Pretendard tabular-nums로 고정폭 정렬하기 위한 토큰 래핑 */
   var NUM_TOKEN_RE = /(₩?\d[\d,]*(?:[.:~\-\/]\d[\d,]*)*)/g;
 
   function appendRich(parent, text) {
@@ -143,6 +177,26 @@
     var key = s.trim();
     if (Object.prototype.hasOwnProperty.call(AIRLINE_KO, key)) return AIRLINE_KO[key];
     return s;
+  }
+
+  function flagFor(r) {
+    if (r && r.country && COUNTRY_FLAG[r.country]) return COUNTRY_FLAG[r.country];
+    return '🌐';
+  }
+
+  /* 공항 코드 옆에 깔끔하게 들어가는 짧은 공항명 (긴 복수 공항명은 첫 이름만) */
+  function shortAirportName(r) {
+    if (!r) return '';
+    if (Object.prototype.hasOwnProperty.call(AIRPORT_SHORT, r.id)) return AIRPORT_SHORT[r.id];
+    var s = String(r.airportName || '').trim();
+    if (!s || s === r.city || s === r.airport) return '';
+    return s.split(/[·(]/)[0].trim();
+  }
+
+  /* 뜨자고 note("1/1 출발~ · 직항 · 평소보다 최대 23%↓")에서 출발일 안내만 추출 */
+  function ttDepartNote(tteujago) {
+    var note = tteujago && typeof tteujago.note === 'string' ? tteujago.note : '';
+    return note.split('·')[0].trim();
   }
 
   /* 뜨자고가 스스로 표시한 할인율만 추출한다 (예: "평소보다 최대 29%↓" → "최대 29%↓").
@@ -232,36 +286,44 @@
     return null;
   }
 
-  /* ---------- baggage +15kg reference (toggle ON only) ---------- */
+  /* ---------- baggage 15kg reference (3 modes: none / oneway / roundtrip) ---------- */
   function isPeach(airline) {
     return String(airline || '').indexOf(PEACH_NAME) !== -1;
   }
 
   function baggageFor(opt, r) {
-    if (!state.baggage) return { addKrw: 0, kind: 'off', note: '' };
+    var mode = state.baggage || 'none';
+    if (mode !== 'oneway' && mode !== 'roundtrip') {
+      return { addKrw: 0, kind: 'off', note: '', mode: 'none' };
+    }
+    var oneway = mode === 'oneway';
     var airline = String(opt.airline || '');
     var type = opt.airlineType;
     var g = groupFor(r.region);
     var code = g ? g.code : '';
-    /* FSC(대형항공사): 기본 포함 참고 +0원 */
-    if (type === 'FSC') return { addKrw: 0, kind: 'included', note: '' };
+    /* FSC(대형항공사): 기본 포함 참고 +0원 (편도·왕복 공통) */
+    if (type === 'FSC') return { addKrw: 0, kind: 'included', note: '', mode: mode };
     /* 진에어 포함 표시·단독 운항: 기본 15kg 무료 포함 참고 +0원 */
-    if (airline.indexOf('진에어') !== -1) return { addKrw: 0, kind: 'included', note: '' };
+    if (airline.indexOf('진에어') !== -1) return { addKrw: 0, kind: 'included', note: '', mode: mode };
     if (type === 'LCC') {
       if (code === 'JPN' || r.region === '일본') {
+        var jpnAdd = oneway ? BAGGAGE_JPN_OW_KRW : BAGGAGE_JPN_RT_KRW;
+        var jpnNote = oneway ? '참고 +4만 포함' : '참고 +8만 포함';
         if (isPeach(airline)) {
-          return { addKrw: BAGGAGE_JPN_KRW, kind: 'added', note: '참고 +8만 포함', peach: true };
+          return { addKrw: jpnAdd, kind: 'added', note: jpnNote, peach: true, mode: mode };
         }
-        return { addKrw: BAGGAGE_JPN_KRW, kind: 'added', note: '참고 +8만 포함' };
+        return { addKrw: jpnAdd, kind: 'added', note: jpnNote, mode: mode };
       }
       if (code === 'SEA' || r.region === '동남아·근거리') {
-        return { addKrw: BAGGAGE_SEA_KRW, kind: 'added', note: '참고 +12만 포함' };
+        var seaAdd = oneway ? BAGGAGE_SEA_OW_KRW : BAGGAGE_SEA_RT_KRW;
+        var seaNote = oneway ? '참고 +6만 포함' : '참고 +12만 포함';
+        return { addKrw: seaAdd, kind: 'added', note: seaNote, mode: mode };
       }
       /* 장거리 LCC(유럽·미주·대양주): 자동 합산하지 않음 */
-      return { addKrw: 0, kind: 'check', note: '수하물 별도 확인' };
+      return { addKrw: 0, kind: 'check', note: '수하물 별도 확인', mode: mode };
     }
     /* 혼합(mix)·인터라인·유형 미확인: 자동 단정하지 않음 */
-    return { addKrw: 0, kind: 'check', note: '수하물 별도 확인' };
+    return { addKrw: 0, kind: 'check', note: '수하물 별도 확인', mode: mode };
   }
 
   function entryFor(r, mode) {
@@ -430,40 +492,20 @@
     }
   }
 
-  function renderBaggageToggle() {
-    if (baggageToggle) {
-      baggageToggle.classList.toggle('is-active', state.baggage);
-      baggageToggle.setAttribute('aria-pressed', state.baggage ? 'true' : 'false');
-    }
-    if (baggageLegend) {
-      var legendText = baggageLegend.getAttribute('data-text') || BAGGAGE_LEGEND;
-      baggageLegend.textContent = state.baggage ? legendText : '';
-      baggageLegend.hidden = !state.baggage;
-    }
-  }
-
-  /* ---------- render: compact rows (code badge · city · status · price) ---------- */
-  function rowSublineText(r, opt) {
-    return [compactDateRange(r), shortDuration(opt.duration), airlineName(opt.airline)].filter(Boolean).join(' · ');
-  }
-
-  /* 서브라인 DOM: 날짜 범위(숫자=JetBrains Mono) · 비행시간(모노) · 한글 항공사명(Pretendard) */
-  function buildRowSubline(r, opt) {
-    var sub = el('div', 'fc-sub');
-    var parts = [];
-    var dates = compactDateRange(r);
-    if (dates) parts.push(appendRich(el('span', 'fc-dates'), dates));
-    var dur = shortDuration(opt.duration);
-    if (dur) parts.push(el('span', 'fc-dur', dur));
-    var air = airlineName(opt.airline);
-    if (air) parts.push(el('span', 'fc-airline', air));
-    parts.forEach(function (node, i) {
-      if (i > 0) sub.appendChild(document.createTextNode(' · '));
-      sub.appendChild(node);
+  function renderBaggageButtons() {
+    bagButtons.forEach(function (btn) {
+      var on = btn.dataset.baggage === state.baggage;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    return sub;
+    if (baggageLegend) {
+      var legendText = BAGGAGE_LEGEND_BY_MODE[state.baggage] || '';
+      baggageLegend.textContent = legendText;
+      baggageLegend.hidden = !legendText;
+    }
   }
 
+  /* ---------- render: 8-column departure board rows ---------- */
   function priceSubText(r, opt) {
     if (opt.isDirectAlt) {
       return hasPrice(r.priceKrw) ? '경유 최저 ' + formatKrw(r.priceKrw) : '';
@@ -493,11 +535,6 @@
     return appendRich(el('span', 'fc-price-sub'), text);
   }
 
-  function ttCheaperFor(r, shownPrice) {
-    return !!(r.tteujago && typeof r.tteujago.priceKrw === 'number' &&
-      typeof shownPrice === 'number' && r.tteujago.priceKrw < shownPrice);
-  }
-
   function createRow(e, isLowest) {
     var r = e.r;
     var opt = e.opt;
@@ -513,30 +550,49 @@
 
     var stop = stopTagFor(opt);
     var subPrice = combinedPriceSub(r, opt, bag);
-    var subline = rowSublineText(r, opt);
-    var ttCheaper = ttCheaperFor(r, shownPrice);
-    var ttDisc = ttCheaper ? ttDiscountText(r.tteujago) : '';
-    var ttAria = ttCheaper
-      ? ', 뜨자고 땡처리 ' + formatKrw(r.tteujago.priceKrw) + (ttDisc ? ' ' + ttDisc : '')
-      : '';
+    var flag = flagFor(r);
+    var airportShort = shortAirportName(r);
+    var datesText = compactDateRange(r);
+    var durText = shortDuration(opt.duration);
+    var airText = airlineName(opt.airline);
+    var subline = [datesText, durText, airText].filter(Boolean).join(' · ');
     li.setAttribute('aria-label',
-      r.city + ' ' + (hasPrice(shownPrice) ? formatKrw(shownPrice) : '가격 확인 필요') +
+      flag + ' ' + r.city + ' ' + (hasPrice(shownPrice) ? formatKrw(shownPrice) : '가격 확인 필요') +
       (isLowest ? ' 현재 목록 최저가' : '') +
-      ', ' + stop.label + ' ' + airlineName(opt.airline) + ', ' + subline +
-      (subPrice ? ', ' + subPrice : '') + ttAria + ', 상세 보기');
+      ', ' + stop.label + ' ' + (airportShort ? airportShort + ' ' : '') + airText + ', ' + subline +
+      (subPrice ? ', ' + subPrice : '') + ', 상세 보기');
 
-    /* 1줄: 공항 코드 · 도시명 · 운항 필 / 오른쪽 가격 */
-    var top = el('div', 'fc-top');
-    top.appendChild(el('span', 'fc-code', r.airport));
+    /* 1. 국기 */
+    var flagNode = el('span', 'fc-flag', flag);
+    flagNode.setAttribute('aria-hidden', 'true');
+    li.appendChild(flagNode);
+
+    /* 2. 공항 (코드 배지 + 짧은 공항명) */
+    var airport = el('div', 'fc-airport');
+    airport.appendChild(el('span', 'fc-code', r.airport));
+    if (airportShort) airport.appendChild(el('span', 'fc-airport-name', airportShort));
+    li.appendChild(airport);
+
+    /* 3. 도시 */
     var city = el('div', 'fc-city');
     city.appendChild(el('span', 'fc-city-name', r.city));
-    top.appendChild(city);
+    li.appendChild(city);
+
+    /* 4. 운항 (직항 / 경유 / 직항 대안) */
     var badge = el('div', 'fc-badge');
     badge.appendChild(el('span', 'tag ' + stop.cls, stop.label));
-    top.appendChild(badge);
-    li.appendChild(top);
+    li.appendChild(badge);
 
+    /* 5~7. 일정 · 비행 · 항공사 (데스크톱은 display:contents로 3개 열, 모바일은 한 줄) */
+    var meta = el('div', 'fc-meta');
+    if (datesText) meta.appendChild(appendRich(el('span', 'fc-dates'), datesText));
+    if (durText) meta.appendChild(el('span', 'fc-dur', durText));
+    if (airText) meta.appendChild(el('span', 'fc-airline', airText));
+    li.appendChild(meta);
+
+    /* 8. 가격 (Google Flights 가격만 깔끔하게 — 땡처리 pill 없음) */
     var priceBox = el('div', 'fc-price');
+    var priceMain = el('div', 'fc-price-main');
     var amount = el('span', 'fc-amount');
     if (hasPrice(shownPrice)) {
       amount.textContent = formatKrw(shownPrice);
@@ -544,24 +600,91 @@
       amount.textContent = r.priceLabel || '검색 링크에서 확인';
       amount.classList.add('is-label');
     }
-    priceBox.appendChild(amount);
-    if (isLowest) priceBox.appendChild(el('span', 'fc-lowest', '최저'));
+    priceMain.appendChild(amount);
+    if (isLowest) priceMain.appendChild(el('span', 'fc-lowest', '최저'));
+    priceBox.appendChild(priceMain);
     var priceSub = buildPriceSub(r, opt, bag);
     if (priceSub) priceBox.appendChild(priceSub);
     li.appendChild(priceBox);
 
-    /* 2줄: 실제 예시 일정 날짜 범위 · 비행시간 · 한글 항공사명 */
-    li.appendChild(buildRowSubline(r, opt));
-
-    /* 3줄(뜨자고가 더 쌀 때만): 땡처리 가격 + 뜨자고가 표시한 할인율 */
-    if (ttCheaper) {
-      var deal = el('div', 'fc-deal');
-      deal.appendChild(appendRich(el('span', 'fc-tt'), '땡처리 ' + formatKrw(r.tteujago.priceKrw)));
-      if (ttDisc) deal.appendChild(appendRich(el('span', 'fc-tt-disc'), ttDisc));
-      li.appendChild(deal);
-    }
-
     return li;
+  }
+
+  /* ---------- render: separate 뜨자고 땡처리 rose board below the main table ---------- */
+  function tteujagoRoutes() {
+    var out = [];
+    for (var i = 0; i < routes.length; i++) {
+      var r = routes[i];
+      if (r.tteujago && typeof r.tteujago.priceKrw === 'number') out.push(r);
+    }
+    out.sort(function (a, b) {
+      var d = a.tteujago.priceKrw - b.tteujago.priceKrw;
+      if (d !== 0) return d;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    return out;
+  }
+
+  function ttCompareInfo(r, ttPrice, googlePrice) {
+    if (hasPrice(googlePrice) && ttPrice < googlePrice) {
+      var diff = googlePrice - ttPrice;
+      return {
+        cheaper: true,
+        label: '구글보다 ' + formatKrw(diff) + '↓',
+        aria: '현재 구글 플라이트 가격 ' + formatKrw(googlePrice) + '보다 ' + formatKrw(diff) + ' 저렴'
+      };
+    }
+    var ariaBase = hasPrice(googlePrice)
+      ? '현재 구글 플라이트 가격 ' + formatKrw(googlePrice) + '보다 ' + formatKrw(ttPrice - googlePrice) + ' 높음'
+      : '현재 구글 플라이트 가격 확인 불가';
+    return { cheaper: false, label: '기본가 비교 참고', aria: ariaBase };
+  }
+
+  function createTteujagoRow(r) {
+    var tt = r.tteujago;
+    var flag = flagFor(r);
+    var depart = ttDepartNote(tt);
+    var disc = ttDiscountText(tt);
+    var priceText = formatKrw(tt.priceKrw) + '~';
+    var googleEntry = entryFor(r);
+    var cmp = ttCompareInfo(r, tt.priceKrw, googleEntry.effPrice);
+
+    var li = el('li', 'tt-row');
+    li.dataset.id = r.id;
+    li.dataset.region = r.region;
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.setAttribute('aria-haspopup', 'dialog');
+    li.setAttribute('aria-label',
+      flag + ' ' + r.city + ' 뜨자고 땡처리 ' + priceText + ', 직항, ' + depart +
+      (disc ? ', 뜨자고 할인율 ' + disc : '') + ', ' + cmp.label + ', ' + cmp.aria + ', 상세 보기');
+
+    var flagNode = el('span', 'tt-flag', flag);
+    flagNode.setAttribute('aria-hidden', 'true');
+    li.appendChild(flagNode);
+    li.appendChild(el('span', 'tt-code', r.airport));
+    li.appendChild(el('span', 'tt-city', r.city));
+    var badge = el('span', 'tt-badge');
+    badge.appendChild(el('span', 'tag tag-direct', '직항'));
+    li.appendChild(badge);
+    if (depart) li.appendChild(el('span', 'tt-depart', depart));
+    if (disc) li.appendChild(el('span', 'tt-disc', disc));
+    li.appendChild(appendRich(el('span', 'tt-price'), priceText));
+    li.appendChild(el('span', 'tt-compare ' + (cmp.cheaper ? 'is-cheaper' : 'is-ref'), cmp.label));
+    return li;
+  }
+
+  function renderTteujagoBoard() {
+    if (!tteujagoBoard || !tteujagoList) return;
+    var deals = tteujagoRoutes();
+    while (tteujagoList.firstChild) tteujagoList.removeChild(tteujagoList.firstChild);
+    var frag = document.createDocumentFragment();
+    deals.forEach(function (r) {
+      frag.appendChild(createTteujagoRow(r));
+    });
+    tteujagoList.appendChild(frag);
+    tteujagoBoard.hidden = deals.length === 0;
+    if (tteujagoCount) setRichText(tteujagoCount, deals.length + '개 노선');
   }
 
   function resultText(count) {
@@ -571,7 +694,7 @@
   function render() {
     var entries = getEntries();
 
-    /* 현재 목록에서 가장 싼 행 하나에 '최저' 마이크로 라벨 */
+    /* 현재 목록(모드·수하물 기준)에서 가장 싼 행 하나에 '최저' pill + 연한 블루 행 강조 */
     var lowestId = null;
     var lowestPrice = Infinity;
     for (var li = 0; li < entries.length; li++) {
@@ -599,7 +722,8 @@
     renderRegionTabs();
     renderModeButtons();
     renderSortChips();
-    renderBaggageToggle();
+    renderBaggageButtons();
+    renderTteujagoBoard();
   }
 
   /* ---------- actions ---------- */
@@ -624,8 +748,40 @@
     render();
   }
 
-  function setBaggage(on) {
-    state.baggage = !!on;
+  function normalizeBaggageMode(v) {
+    if (v === true || v === 'true' || v === 'on') return 'roundtrip';
+    if (v === false || v === 'false' || v === 'off' || v === '' || v === null || v === undefined) return 'none';
+    return BAGGAGE_MODES[v] ? v : null;
+  }
+
+  function saveBaggage(mode) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(BAGGAGE_STORAGE_KEY, mode);
+    } catch (e) {}
+  }
+
+  function loadBaggage() {
+    try {
+      var ls = window.localStorage;
+      if (!ls) return 'none';
+      var v = ls.getItem(BAGGAGE_STORAGE_KEY);
+      if (v === 'none' || v === 'oneway' || v === 'roundtrip') return v;
+      /* 이전 불리언 키 호환: true/1 → 15kg 왕복, false/0 → 없음 */
+      var old = ls.getItem(BAGGAGE_OLD_KEY);
+      if (old === 'true' || old === '1' || old === 'on') {
+        try { ls.setItem(BAGGAGE_STORAGE_KEY, 'roundtrip'); } catch (e) {}
+        return 'roundtrip';
+      }
+      if (old === 'false' || old === '0' || old === 'off') return 'none';
+    } catch (e) {}
+    return 'none';
+  }
+
+  function setBaggage(mode) {
+    var norm = normalizeBaggageMode(mode);
+    if (!norm) return;
+    state.baggage = norm;
+    saveBaggage(norm);
     render();
   }
 
@@ -633,7 +789,8 @@
     state.mode = 'all';
     state.region = ALL;
     state.sort = 'price';
-    state.baggage = false;
+    state.baggage = 'none';
+    saveBaggage('none');
     render();
   }
 
@@ -701,11 +858,13 @@
   function baggageDetailNote(r) {
     var opt = { priceKrw: r.priceKrw, airline: r.airline, airlineType: r.airlineType };
     var bag = baggageFor(opt, r);
-    var head = '수하물 +15kg 참고 합산 안내 · ';
+    var modeLabel = state.baggage === 'oneway' ? '15kg 편도' : '15kg 왕복';
+    var head = '수하물 ' + modeLabel + ' 참고 합산 안내 · ';
     var tail = ' · 실제 결제 시 항공사 운임별 재확인';
     if (!hasPrice(r.priceKrw)) return head + '운임별 별도 확인' + tail;
     if (bag.kind === 'added') {
-      var zone = bag.addKrw === BAGGAGE_JPN_KRW ? '일본 LCC' : '동남아 LCC';
+      var isJpn = bag.addKrw === BAGGAGE_JPN_OW_KRW || bag.addKrw === BAGGAGE_JPN_RT_KRW;
+      var zone = isJpn ? '일본 LCC' : '동남아 LCC';
       var extra = bag.peach ? ' · ' + PEACH_MEMO_LONG : '';
       return head + zone + ' 참고 +' + fmt(bag.addKrw) + '원 적용(원가 ' + formatKrw(r.priceKrw) +
         ' → ' + formatKrw(r.priceKrw + bag.addKrw) + ')' + extra + tail;
@@ -724,6 +883,9 @@
     detailBody.dataset.region = r.region || '';
 
     var hero = el('div', 'detail-hero');
+    var heroFlag = el('span', 'detail-flag', flagFor(r));
+    heroFlag.setAttribute('aria-hidden', 'true');
+    hero.appendChild(heroFlag);
     hero.appendChild(el('span', 'detail-code', r.airport));
     var headText = el('div', 'detail-headtext');
     var title = el('h2', 'detail-title');
@@ -764,7 +926,7 @@
     }
     detailBody.appendChild(fares);
 
-    if (state.baggage) {
+    if (state.baggage !== 'none') {
       detailBody.appendChild(el('p', 'detail-baggage-line', baggageDetailNote(r)));
     }
 
@@ -784,13 +946,15 @@
       ttHead.appendChild(ttHeadLeft);
       ttHead.appendChild(el('span', 'detail-tt-price', formatKrw(ttDeal.priceKrw) + '~'));
       ttBox.appendChild(ttHead);
-      if (state.baggage) {
+      if (state.baggage !== 'none') {
         ttBox.appendChild(el('p', 'detail-tt-basis',
-          '구글 + 수하물 참고가 vs 뜨자고 땡처리(통상 15kg 포함 확인)'));
+          '구글 + 수하물 15kg ' + (state.baggage === 'oneway' ? '편도' : '왕복') +
+          ' 참고가 vs 뜨자고 땡처리(통상 15kg 포함 확인)'));
       }
       if (ttDiff !== null) {
-        var ttBaseLabel = state.baggage
-          ? '구글 + 수하물 참고가(' + formatKrw(ttBase) + ')'
+        var ttBaseLabel = state.baggage !== 'none'
+          ? '구글 + 수하물 15kg ' + (state.baggage === 'oneway' ? '편도' : '왕복') +
+            ' 참고가(' + formatKrw(ttBase) + ')'
           : '구글 플라이트 최저가(' + formatKrw(ttBase) + ')';
         var ttDiffMsg = ttCheaperDetail
           ? ttBaseLabel + '보다 ' + formatKrw(-ttDiff) + ' 저렴!'
@@ -959,8 +1123,10 @@
       setSort(btn.dataset.sort);
     });
 
-    on(baggageToggle, 'click', function () {
-      setBaggage(!state.baggage);
+    on(baggageBar, 'click', function (e) {
+      var btn = closestFrom(e.target, '.bag-seg');
+      if (!btn || !btn.dataset.baggage) return;
+      setBaggage(btn.dataset.baggage);
     });
 
     on(flightList, 'click', function (e) {
@@ -971,6 +1137,19 @@
     on(flightList, 'keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var row = closestFrom(e.target, '.flight-row');
+      if (!row) return;
+      e.preventDefault();
+      openDetail(row.dataset.id);
+    });
+
+    on(tteujagoList, 'click', function (e) {
+      var row = closestFrom(e.target, '.tt-row');
+      if (row) openDetail(row.dataset.id);
+    });
+
+    on(tteujagoList, 'keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var row = closestFrom(e.target, '.tt-row');
       if (!row) return;
       e.preventDefault();
       openDetail(row.dataset.id);
@@ -995,7 +1174,6 @@
 
   /* ---------- init ---------- */
   function applyMeta() {
-    if (headerEyebrow) headerEyebrow.textContent = (meta.origin || 'ICN') + ' DEPARTURES';
     if (statusText) {
       setRichText(statusText, checkedDate + ' 기준 · ' + routes.length + '개 노선');
     }
@@ -1010,6 +1188,7 @@
   }
 
   function init() {
+    state.baggage = loadBaggage();
     applyMeta();
     bindEvents();
     render();
