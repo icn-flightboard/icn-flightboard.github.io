@@ -108,7 +108,7 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/cts/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-CTS-20270216/CTS-ICN-20270219?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 419000,
+        "priceKrw": 399000,
         "note": "12/28 출발~ · 직항 · 평소보다 최대 29%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-CTS",
         "checkedAt": "2026-12-28"
@@ -168,8 +168,8 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/kix/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-KIX-20270216/KIX-ICN-20270219?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 345200,
-        "note": "1/3 출발~ · 직항 · 평소보다 최대 21%↓",
+        "priceKrw": 290000,
+        "note": "1/2 출발~ · 직항 · 평소보다 최대 21%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-KIX",
         "checkedAt": "2026-12-28"
       }
@@ -228,7 +228,7 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/oka/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-OKA-20270216/OKA-ICN-20270219?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 349000,
+        "priceKrw": 299000,
         "note": "12/29 출발~ · 직항 · 평소보다 최대 30%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-OKA",
         "checkedAt": "2026-12-28"
@@ -348,7 +348,7 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/dad/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-DAD-20270216/DAD-ICN-20270220?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 279000,
+        "priceKrw": 257000,
         "note": "1/1 출발~ · 직항 · 평소보다 최대 23%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-DAD",
         "checkedAt": "2026-12-28"
