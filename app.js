@@ -149,7 +149,7 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ site: "flights", type: "refresh", text: "직접 갱신 요청" })
     })
-      .then(function () { showToast("↻ 비공개 시트에 갱신 요청을 남겼어요!"); })
+      .then(function () { showToast("↻ 갱신 요청을 접수했어요! 약 5분 안에 최신 가격으로 반영돼요."); })
       .catch(function () { showToast("전송 실패 · 잠시 후 다시 시도해 주세요"); })
       .finally(function () { setTimeout(function () { rfBtn.disabled = false; }, 1200); });
   });
