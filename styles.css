@@ -2719,3 +2719,112 @@ html, body {
   background: #081322 !important;
   border-color: #1E324D !important;
 }
+
+/* === v6.1: Fix white rounded pills -> sharp dark board switches + restore bright high-contrast prices === */
+.app-header {
+  background: #0A1628 !important;
+  border-bottom: 2px solid #F5B942 !important;
+}
+.region-tabs-wrap {
+  background: #0A1628 !important;
+  border-bottom: 1px solid #1E324D !important;
+}
+.board-head, .list-head {
+  background: #081322 !important;
+  color: #F5B942 !important;
+  border-bottom: 1px solid #2A4365 !important;
+}
+
+/* 1. Kill ALL white rounded pills -> sharp dark airport board switches */
+.segmented,
+.baggage-bar,
+.sort-chips {
+  background: #0D1B2E !important;
+  border: 1px solid #243B59 !important;
+  border-radius: 4px !important;
+  padding: 2px !important;
+  box-shadow: none !important;
+}
+.seg-btn,
+.bag-seg,
+.sort-chip {
+  background: transparent !important;
+  color: #94A3B8 !important;
+  border: none !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+.seg-btn:hover,
+.bag-seg:hover,
+.sort-chip:hover {
+  color: #E2E8F0 !important;
+}
+.seg-btn.is-active,
+.seg-btn[aria-pressed="true"],
+.bag-seg.is-active,
+.bag-seg[aria-pressed="true"],
+.sort-chip.is-active,
+.sort-chip[aria-pressed="true"] {
+  background: #1B3354 !important;
+  color: #F5B942 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+/* 2. Force razor-sharp bright high-contrast prices on dark board (override v4.1 blue!) */
+.flight-row .fc-price,
+.flight-row .price,
+#flightList .fc-price {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+.flight-row.is-lowest .fc-price,
+#flightList .flight-row.is-lowest .fc-price {
+  color: #F5B942 !important;
+}
+
+/* 3. Ensure #1 cheapest row left accent & header crispness */
+.list-card, #listCard {
+  background: #0D1B2E !important;
+  border: 1px solid #243B59 !important;
+  border-radius: 4px !important;
+}
+
+/* 4. Tighter, cleaner Tteujago rose sub-row on narrower windows */
+@media (max-width: 900px) {
+  .tt-subrow {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+  }
+  .tt-subrow .tt-badge,
+  .tt-subrow .tt-subrow-note:nth-of-type(3),
+  .tt-subrow .tt-subrow-note:last-of-type {
+    display: none !important;
+  }
+  .tt-subrow-arrow {
+    flex: none;
+  }
+  .tt-subrow-tag {
+    flex: none;
+  }
+  .tt-subrow-note {
+    min-width: 0;
+  }
+  .tt-subrow-disc {
+    flex: none;
+  }
+  .tt-subrow-pricebox {
+    margin-left: auto !important;
+    flex: none !important;
+  }
+}
+
+/* 5. Clean horizontal alignment for status pills on dark board */
+.fc-stop, .tag-direct, .tag-stopover, .tag-alt {
+  border-radius: 3px !important;
+}
