@@ -2486,3 +2486,236 @@ main {
     flex: none;
   }
 }
+
+/* === v6.0: Authentic Airport Departure Board (Sharp, High-Contrast, Committed Concept) === */
+:root {
+  --bg: #07101E;
+  --surface: #0D1B2E;
+  --line: #1E324D;
+  --ink: #F1F5F9;
+  --muted: #94A3B8;
+  --faint: #64748B;
+  --accent: #F5B942; /* Incheon Airport signage amber */
+}
+html, body {
+  background: #07101E !important;
+  color: #F1F5F9 !important;
+}
+.site-header, .app-header, header {
+  background: #0A1628 !important;
+  border-bottom: 2px solid #F5B942 !important;
+  box-shadow: none !important;
+}
+.site-title, .hdr-title, h1 {
+  color: #FFFFFF !important;
+  letter-spacing: -0.02em !important;
+}
+.site-title::before, .hdr-title::before, h1::before {
+  content: "↗ ICN  ";
+  color: #F5B942;
+  font-weight: 800;
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  margin-right: 4px;
+}
+#statusText, .status-text, .hdr-meta {
+  color: #F5B942 !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Region tabs: crisp sharp departure terminal bar */
+.region-tabs {
+  background: #0A1628 !important;
+  border-bottom: 1px solid #1E324D !important;
+}
+.region-tab {
+  color: #94A3B8 !important;
+  border-radius: 0 !important;
+}
+.region-tab-price {
+  color: #64748B !important;
+}
+.region-tab.is-active,
+.region-tab[aria-selected="true"] {
+  color: #FFFFFF !important;
+  border-bottom: 2px solid #F5B942 !important;
+}
+.region-tab.is-active .region-tab-price,
+.region-tab[aria-selected="true"] .region-tab-price {
+  color: #F5B942 !important;
+}
+
+/* Controls track: sharp flat airport board controls */
+.mode-bar, .seg-group, .baggage-group, .sort-group, .toolbar-seg {
+  background: #0D1B2E !important;
+  border: 1px solid #1E324D !important;
+  border-radius: 4px !important;
+}
+.mode-btn, .seg-btn, .baggage-btn, .sort-btn, .sort-chip {
+  color: #94A3B8 !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  border: none !important;
+}
+.mode-btn.is-active, .seg-btn.is-active, .baggage-btn.is-active, .sort-btn.is-active, .sort-chip.is-active,
+.mode-btn[aria-pressed="true"], .baggage-btn[aria-pressed="true"], .sort-chip[aria-pressed="true"] {
+  background: #1B3354 !important;
+  color: #F5B942 !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+.result-count, .meta-bar, #resultCount {
+  color: #94A3B8 !important;
+}
+.baggage-legend {
+  color: #94A3B8 !important;
+}
+
+/* Sharp Departure Board Table Container */
+.list-card, #listCard {
+  background: #0D1B2E !important;
+  border: 1px solid #1E324D !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+.board-col-head, .col-head {
+  background: #081322 !important;
+  color: #F5B942 !important;
+  border-bottom: 1px solid #2A4365 !important;
+  letter-spacing: 0.04em !important;
+  font-weight: 700 !important;
+}
+
+/* Sharp Zebra Board Rows */
+.flight-row {
+  background: #0D1B2E !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-left: 3px solid transparent !important;
+  border-bottom: 1px solid #172A42 !important;
+  box-shadow: none !important;
+  color: #F1F5F9 !important;
+}
+.flight-row:nth-of-type(even) {
+  background: #0A1729 !important;
+}
+.flight-row:hover {
+  background: #142842 !important;
+}
+
+/* #1 Cheapest Route: Crisp glowing amber-accent board row */
+.flight-row.is-lowest {
+  background: #132A46 !important;
+  border-left: 3px solid #F5B942 !important;
+  border-top: 1px solid #2E527D !important;
+  border-bottom: 1px solid #2E527D !important;
+}
+
+/* Crisp Departure Board Code Badge (slim & high-contrast) */
+.flight-row .fc-code {
+  background: #162B45 !important;
+  border: 1px solid #2B4C74 !important;
+  color: #F5B942 !important;
+  border-radius: 3px !important;
+  font-weight: 800 !important;
+}
+.fc-airport-name {
+  color: #94A3B8 !important;
+}
+.fc-city {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+.fc-dates, .fc-duration, .fc-airline {
+  color: #CBD5E1 !important;
+}
+
+/* Status pills like real illuminated board indicators */
+.tag-direct, .fc-stop.is-direct {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.4) !important;
+  border-radius: 3px !important;
+}
+.tag-stopover, .fc-stop.is-stopover {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #FBBF24 !important;
+  border: 1px solid rgba(251, 191, 36, 0.4) !important;
+  border-radius: 3px !important;
+}
+.tag-alt, .fc-stop.is-alt {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38BDF8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+  border-radius: 3px !important;
+}
+
+/* Crisp bright departure price */
+.fc-price {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+.flight-row.is-lowest .fc-price {
+  color: #F5B942 !important;
+}
+
+/* Paired Tteujago Deal Sub-row (deep rose-charcoal alert strip, sharp & unmistakable) */
+.tt-subrow {
+  background: #23111B !important;
+  border-top: 1px dashed #6E233C !important;
+  border-bottom: 1px solid #4C1A2B !important;
+  border-left: 3px solid #FB7185 !important;
+  border-radius: 0 !important;
+}
+.tt-subrow:hover {
+  background: #2E1523 !important;
+}
+.tt-subrow-arrow {
+  color: #FB7185 !important;
+}
+.tt-subrow-tag {
+  color: #FDA4AF !important;
+}
+.tt-subrow-note {
+  color: #E2C6CF !important;
+}
+.tt-subrow-disc {
+  background: rgba(251, 113, 133, 0.2) !important;
+  color: #FDA4AF !important;
+  border: 1px solid rgba(251, 113, 133, 0.35) !important;
+  border-radius: 3px !important;
+}
+.tt-subrow-price {
+  color: #FDA4AF !important;
+}
+.tt-subrow-cmp, .tt-subrow-cmp.is-cheaper {
+  color: #FB7185 !important;
+}
+.tt-subrow-cmp.is-ref {
+  color: #B893A0 !important;
+}
+
+/* Legend & footer readable on dark board */
+.legend-line, .board-footer, footer, .footer-note {
+  color: #94A3B8 !important;
+}
+.legend-line .lg-direct { color: #34D399 !important; }
+.legend-line .lg-stop { color: #FBBF24 !important; }
+.legend-line .lg-alt { color: #38BDF8 !important; }
+
+/* Detail sheet dark matching */
+.sheet, .modal, .detail-sheet {
+  background: #0D1B2E !important;
+  color: #F1F5F9 !important;
+  border-top: 2px solid #F5B942 !important;
+}
+.sheet-close, .modal-close {
+  color: #CBD5E1 !important;
+}
+.sheet .detail-box, .detail-card, .tt-compare-box {
+  background: #081322 !important;
+  border-color: #1E324D !important;
+}
