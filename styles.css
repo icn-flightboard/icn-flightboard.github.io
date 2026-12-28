@@ -1,6 +1,6 @@
 /* ICN Flightboard Preview — Spotless minimal CSS (0 !important) */
 :root {
-  --bg: #f2f5f9;
+  --bg: #eaeff5;
   --surface: #ffffff;
   --line: #e6ecf3;
   --ink: #111827;
@@ -55,6 +55,8 @@ html, body {
   background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
+  border-left: 1px solid #dde5ee;
+  border-right: 1px solid #dde5ee;
 }
 
 .site-head {
@@ -204,7 +206,7 @@ html, body {
   font-weight: 700;
 }
 
-.main { padding-top: 10px; padding-bottom: 36px; background: #ffffff; min-height: calc(100vh - 110px); }
+.main { padding-top: 10px; padding-bottom: 36px; background: #ffffff; min-height: calc(100vh - 110px); border-left: 1px solid #dde5ee; border-right: 1px solid #dde5ee; }
 
 /* Soft 2-color announcement bar */
 .announce-bar {
