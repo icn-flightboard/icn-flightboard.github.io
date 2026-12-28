@@ -640,6 +640,57 @@
     return { cheaper: false, label: '기본가 비교 참고', aria: ariaBase };
   }
 
+
+  function createTteujagoSubrow(r, googleEntry) {
+    var tt = r.tteujago;
+    if (!tt || !hasPrice(tt.priceKrw)) return null;
+    var depart = ttDepartNote(tt);
+    var disc = ttDiscountText(tt);
+    var priceText = formatKrw(tt.priceKrw) + '~';
+    var cmp = ttCompareInfo(r, tt.priceKrw, googleEntry.effPrice);
+
+    var li = el('li', 'tt-subrow');
+    li.dataset.id = r.id;
+    li.dataset.region = r.region;
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.setAttribute('aria-haspopup', 'dialog');
+    li.setAttribute('aria-label',
+      r.city + ' 뜨자고 땡처리 ' + priceText + ', 직항, ' + depart +
+      (disc ? ', 뜨자고 자체 할인율 ' + disc : '') + ', ' + cmp.label + ', 상세 보기');
+
+    /* Desktop aligned cells (hidden/wrapped smoothly on mobile via CSS) */
+    var arrow = el('span', 'tt-subrow-arrow', '↳');
+    arrow.setAttribute('aria-hidden', 'true');
+    li.appendChild(arrow);
+
+    var label = el('span', 'tt-subrow-tag', '뜨자고 땡처리');
+    li.appendChild(label);
+
+    var cityNote = el('span', 'tt-subrow-note', r.city + ' · 별도 특가');
+    li.appendChild(cityNote);
+
+    var modeCell = el('span', 'tt-badge');
+    modeCell.appendChild(el('span', 'tag tag-direct', '직항'));
+    li.appendChild(modeCell);
+
+    li.appendChild(el('span', 'tt-subrow-note', depart || '출발일 별도'));
+
+    if (disc) {
+      li.appendChild(el('span', 'tt-subrow-disc', disc));
+    } else {
+      li.appendChild(el('span', 'tt-subrow-note', ''));
+    }
+
+    li.appendChild(el('span', 'tt-subrow-note', '일정·항공사 상이'));
+
+    var priceBox = el('div', 'tt-subrow-pricebox');
+    priceBox.appendChild(appendRich(el('span', 'tt-subrow-price'), priceText));
+    priceBox.appendChild(el('span', 'tt-subrow-cmp ' + (cmp.cheaper ? 'is-cheaper' : 'is-ref'), cmp.label));
+    li.appendChild(priceBox);
+    return li;
+  }
+
   function createTteujagoRow(r) {
     var tt = r.tteujago;
     var flag = flagFor(r);
@@ -710,6 +761,8 @@
       var frag = document.createDocumentFragment();
       entries.forEach(function (e) {
         frag.appendChild(createRow(e, e.r.id === lowestId));
+        var sub = createTteujagoSubrow(e.r, e);
+        if (sub) frag.appendChild(sub);
       });
       flightList.appendChild(frag);
     }

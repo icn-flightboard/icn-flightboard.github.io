@@ -2325,3 +2325,164 @@ main {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* === v5.1: 짝꿍 땡처리 서브행 · 범례 수직 중앙 정렬 · HKG 배지 슬림화 · 최저 칩 제거 === */
+/* 1. Redundant '최저' pill hidden (row already has sky-blue highlight & sits on top) */
+.lowest-pill, .fc-lowest {
+  display: none !important;
+}
+
+/* 2. Airport code badge slimmed to match adjacent airport name height */
+.fc-airport {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  line-height: 1 !important;
+}
+.fc-code {
+  height: 19px !important;
+  min-width: 36px !important;
+  padding: 0 5px !important;
+  border-radius: 5px !important;
+  font-size: 10.5px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+}
+.fc-airport-name {
+  font-size: 12px !important;
+  line-height: 19px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* 3. Legend line crisp vertical-center alignment */
+.legend-line {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px 6px !important;
+  line-height: 1.25 !important;
+  font-size: 11px !important;
+}
+.legend-line .lg,
+.legend-line .lg-dot,
+.legend-line span {
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+}
+.legend-line .lg-dot {
+  margin-right: 2px !important;
+}
+
+/* 4. Separate bottom Tteujago board hidden (now rendered inline right under each matching Google row) */
+#tteujagoBoard {
+  display: none !important;
+}
+
+/* 5. Paired Tteujago cool-rose sub-row right under its matching Google Flights row */
+.tt-subrow {
+  display: grid;
+  grid-template-columns: 32px minmax(112px, 1.35fr) minmax(72px, 0.9fr) 74px minmax(108px, 1.1fr) 64px minmax(92px, 1.05fr) minmax(116px, 1.1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #FFF4F6;
+  border-top: 1px dashed #FECDD3;
+  border-bottom: 1px solid #FECDD3;
+  border-left: 3px solid #E11D48;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  transition: background-color 0.14s ease;
+}
+.tt-subrow:hover {
+  background: #FFE9EE;
+}
+.tt-subrow-arrow {
+  color: #E11D48;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1;
+}
+.tt-subrow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #BE123C;
+  white-space: nowrap;
+}
+.tt-subrow-note {
+  color: #881337;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-subrow-disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FFE4E6;
+  color: #BE123C;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  width: fit-content;
+}
+.tt-subrow-pricebox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+.tt-subrow-price {
+  color: #BE123C;
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tt-subrow-cmp {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #9F1239;
+  white-space: nowrap;
+}
+.tt-subrow-cmp.is-cheaper {
+  color: #BE123C;
+}
+.tt-subrow-cmp.is-ref {
+  color: #881337;
+  opacity: 0.72;
+}
+@media (max-width: 767px) {
+  .tt-subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .tt-subrow-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .tt-subrow-pricebox {
+    flex: none;
+  }
+}
