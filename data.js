@@ -22,7 +22,7 @@ window.ICN_FLIGHTS_DATA =
     "source": "Google Flights (최저가순 정렬)",
     "volatilityNote": "가격은 조회 시점의 실시간 검색 결과이며 언제든 변동될 수 있습니다.",
     "routeCountNote": "2026-12-28 Google Flights 실측 18개 노선",
-    "tteujagoCheckedAt": "2026-12-28",
+    "tteujagoCheckedAt": "2026-12-29",
     "regions": [
       "일본",
       "동남아·근거리",
@@ -108,10 +108,10 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/cts/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-CTS-20270216/CTS-ICN-20270219?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 399000,
-        "note": "12/28 출발~ · 직항 · 평소보다 최대 29%↓",
+        "priceKrw": 358600,
+        "note": "12/31 출발~ · 직항 · 평소보다 최대 29%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-CTS",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -168,10 +168,10 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/kix/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-KIX-20270216/KIX-ICN-20270219?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 290000,
-        "note": "1/2 출발~ · 직항 · 평소보다 최대 21%↓",
+        "priceKrw": 299000,
+        "note": "1/2 출발~ · 직항 · 평소보다 최대 29%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-KIX",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -228,10 +228,10 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/oka/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-OKA-20270216/OKA-ICN-20270219?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 299000,
+        "priceKrw": 349000,
         "note": "12/29 출발~ · 직항 · 평소보다 최대 30%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-OKA",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -261,10 +261,10 @@ window.ICN_FLIGHTS_DATA =
       "skyscannerUrl": "https://www.skyscanner.co.kr/transport/flights/icn/tpe/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR",
       "naverFlightUrl": "https://flight.naver.com/flights/international/ICN-TPE-20270216/TPE-ICN-20270220?adult=1&fareType=Y",
       "tteujago": {
-        "priceKrw": 424000,
+        "priceKrw": 384800,
         "note": "1/1 출발~ · 직항 · 평소보다 최대 27%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-TPE",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -351,7 +351,7 @@ window.ICN_FLIGHTS_DATA =
         "priceKrw": 257000,
         "note": "1/1 출발~ · 직항 · 평소보다 최대 23%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-DAD",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -648,7 +648,7 @@ window.ICN_FLIGHTS_DATA =
         "priceKrw": 899000,
         "note": "1/2 출발~ · 직항 · 평소보다 최대 40%↓",
         "url": "https://tteujago.co.kr/ttang.php?route=ICN-SYD",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-29"
       }
     }
   ]
