@@ -1,0 +1,1743 @@
+/* ==========================================================================
+   인천국제공항 출발 최저가 항공편 · v4.0 (Clean Editorial Flightboard)
+   - 플랫 화이트/아이스 헤더: 작은 대문자 아이브로우(ICN DEPARTURES) + 한글 제목 + 기준일/노선 수
+     (그라데이션 배너·라이브 점·영문 서브배지·KST 시계·검색창 없음)
+   - 3역할 타이포: Barlow Condensed(디스플레이·공항 코드) / JetBrains Mono(가격·날짜·시간) /
+     Pretendard(한글 UI·도시명) · 숫자는 tabular-nums
+   - 5등분 2줄 권역 탭 · 한 줄 컨트롤(전체/직항/경유 + 수하물 +15kg) · 메타 줄 정렬 칩
+   - 아이스 캔버스 위 하얀 헤어라인 슬림 카드 · 권역별 파스텔 공항 코드 배지 · 통일 마이크로 필
+   - 노선 카드: 1줄 코드·도시·운항 필 / 가격, 2줄 실제 예시 일정 날짜 범위·비행시간·한글 항공사,
+     3줄(뜨자고가 실제로 쌀 때만) 땡처리 가격 + 뜨자고 자체 표시 할인율
+   ========================================================================== */
+
+:root {
+  /* surface */
+  --canvas: #F6F8FB;
+  --surface: #FFFFFF;
+  --surface-2: #FBFCFE;
+  --surface-3: #F2F6FB;
+  --hairline: #E8EDF4;
+  --hairline-strong: #DAE2EC;
+  /* ink */
+  --ink: #0E1726;
+  --ink-2: #38445A;
+  --muted: #5C6A7C;
+  --faint: #697687;
+  /* accent (restrained slate blue) */
+  --accent: #1B5E9E;
+  --accent-deep: #123E6B;
+  --accent-soft: #EFF5FC;
+  --accent-line: #C9DCF0;
+  /* deal (rose — only for a genuinely cheaper 뜨자고 price) */
+  --deal-ink: #B01F45;
+  --deal-bg: #FFF4F5;
+  --deal-line: #F6D5DB;
+  /* micro pills (직항 · 경유 · 직항 대안 — same geometry, colour only) */
+  --direct-bg: #F0F7F3;
+  --direct-line: #D8E9DF;
+  --direct-ink: #2E6B4F;
+  --direct-dot: #4E9C77;
+  --transfer-bg: #FDF6EC;
+  --transfer-line: #EFE1CB;
+  --transfer-ink: #8A5A1E;
+  --transfer-dot: #C98A2E;
+  --alt-bg: #EFF4FB;
+  --alt-line: #D8E3F2;
+  --alt-ink: #1B5E9E;
+  --alt-dot: #4B86C4;
+  /* pastel airport-code badges (per region) */
+  --jp-bg: #FDF0F3;
+  --jp-line: #F3D7DE;
+  --jp-ink: #9A4B60;
+  --sea-bg: #EDF8F5;
+  --sea-line: #CDE9E1;
+  --sea-ink: #2F6B60;
+  --eu-bg: #F2F0FA;
+  --eu-line: #DCD6F0;
+  --eu-ink: #584A93;
+  --am-bg: #EFF5FB;
+  --am-line: #D3E2F0;
+  --am-ink: #14548C;
+  /* type */
+  --font-display: 'Barlow Condensed', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Barlow Condensed', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-ui: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
+    'Malgun Gothic', sans-serif;
+  --scrim: rgba(14, 23, 38, 0.34);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  min-height: 100vh;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 200;
+  padding: 9px 15px;
+  border-radius: 8px;
+  background: var(--accent-deep);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s var(--ease);
+}
+
+.skip-link:focus {
+  top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+.wrap {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* 숫자(가격·날짜·시간·개수)만 모노 · tabular */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---------- Flat editorial header (white · hairline · no gradient, no clock) ---------- */
+
+.app-header {
+  position: relative;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: 14px;
+}
+
+.header-inner {
+  display: block;
+}
+
+.header-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-meta {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.header-meta .num {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ---------- Main ---------- */
+
+main {
+  padding-top: 10px;
+  padding-bottom: 2px;
+}
+
+/* ---------- Region tabs (5 equal columns · 2 lines · hairline underline) ---------- */
+
+.region-tabs-wrap {
+  position: relative;
+}
+
+.region-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.region-tab {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: -1px;
+  padding: 7px 1px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.region-tab:hover {
+  color: var(--accent);
+}
+
+.region-tab:active {
+  color: var(--accent-deep);
+}
+
+.region-tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
+.region-tab.is-empty {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rt-name {
+  display: block;
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: inherit;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.rt-min {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.rt-min .num {
+  font-size: 9.5px;
+}
+
+.region-tab.is-active .rt-min {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.region-tab.is-empty .rt-min {
+  color: var(--faint);
+}
+
+/* ---------- One-line controls: mode rail + baggage toggle ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.seg-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.07);
+}
+
+.baggage-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+.baggage-toggle::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--faint);
+  transition: background-color 0.15s var(--ease);
+}
+
+.baggage-toggle:hover {
+  color: var(--ink);
+  border-color: var(--hairline-strong);
+}
+
+.baggage-toggle.is-active,
+.baggage-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.baggage-toggle.is-active::before,
+.baggage-toggle[aria-pressed="true"]::before {
+  background: var(--accent);
+}
+
+/* ---------- Result meta line: count (left) + sort chips (right) ---------- */
+
+.list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 30px;
+}
+
+.result-count {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result-count .num {
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+.sort-chips {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.sort-chip {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.sort-chip:hover {
+  color: var(--accent);
+}
+
+.sort-chip.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Hairline white slim cards ---------- */
+
+.list-card {
+  margin-top: 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 13px 6px;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.list-head span:last-child {
+  text-align: right;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flight-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 10px;
+  min-height: 64px;
+  margin-bottom: 6px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.14s var(--ease), background-color 0.14s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flight-row:hover {
+  border-color: var(--hairline-strong);
+}
+
+.flight-row:active {
+  background: var(--surface-2);
+}
+
+.flight-row.is-lowest {
+  border-color: var(--accent-line);
+}
+
+.flight-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* line 1 — airport code · city · stop pill | price */
+.fc-top {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fc-code {
+  flex: none;
+  width: 42px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--am-line);
+  background: var(--am-bg);
+  color: var(--am-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.flight-row[data-region="일본"] .fc-code {
+  border-color: var(--jp-line);
+  background: var(--jp-bg);
+  color: var(--jp-ink);
+}
+
+.flight-row[data-region="동남아·근거리"] .fc-code {
+  border-color: var(--sea-line);
+  background: var(--sea-bg);
+  color: var(--sea-ink);
+}
+
+.flight-row[data-region="유럽"] .fc-code {
+  border-color: var(--eu-line);
+  background: var(--eu-bg);
+  color: var(--eu-ink);
+}
+
+.flight-row[data-region="미주·대양주"] .fc-code {
+  border-color: var(--am-line);
+  background: var(--am-bg);
+  color: var(--am-ink);
+}
+
+.fc-city {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+}
+
+.fc-city-name {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc-badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+/* unified micro pills (직항 · 경유 · 직항 대안) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.tag-direct::before,
+.tag-transfer::before,
+.tag-alt::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.tag-direct {
+  background: var(--direct-bg);
+  border-color: var(--direct-line);
+  color: var(--direct-ink);
+}
+
+.tag-direct::before {
+  background: var(--direct-dot);
+}
+
+.tag-transfer {
+  background: var(--transfer-bg);
+  border-color: var(--transfer-line);
+  color: var(--transfer-ink);
+}
+
+.tag-transfer::before {
+  background: var(--transfer-dot);
+}
+
+.tag-alt {
+  background: var(--alt-bg);
+  border-color: var(--alt-line);
+  color: var(--alt-ink);
+}
+
+.tag-alt::before {
+  background: var(--alt-dot);
+}
+
+.tag-lcc {
+  background: #F3F5F9;
+  border-color: #E4E9F1;
+  color: #566274;
+}
+
+.tag-fsc {
+  background: #EFF4FA;
+  border-color: #DAE5F1;
+  color: #1F5B8F;
+}
+
+.tag-mix {
+  background: #F4F2FA;
+  border-color: #E4DFF3;
+  color: #584A93;
+}
+
+/* price block */
+.fc-price {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.fc-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fc-amount.is-label {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: normal;
+  color: var(--muted);
+}
+
+.fc-lowest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--accent-deep);
+  color: #FFFFFF;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.fc-price-sub {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--faint);
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  white-space: normal;
+  text-align: right;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.fc-price-sub .num {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* line 2 — exact example dates · duration · Korean airline */
+.fc-sub {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: 5px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc-sub .fc-dates {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.fc-sub .fc-dates .num {
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+
+.fc-sub .fc-dur {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.fc-sub .fc-airline {
+  color: var(--muted);
+}
+
+/* line 3 — 뜨자고 cheaper only */
+.fc-deal {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.fc-tt {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--deal-line);
+  background: var(--deal-bg);
+  color: var(--deal-ink);
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.fc-tt .num {
+  font-size: 9.5px;
+}
+
+.fc-tt-disc {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--deal-ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+  margin-top: 4px;
+  padding: 34px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.empty-desc {
+  margin: 5px 0 14px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.reset-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Legend & footer ---------- */
+
+.legend-line {
+  margin: 14px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.lg {
+  font-weight: 600;
+}
+
+.lg-direct {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--direct-ink);
+}
+
+.lg-direct::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--direct-dot);
+}
+
+.lg-transfer {
+  color: var(--transfer-ink);
+}
+
+.lg-alt {
+  color: var(--alt-ink);
+}
+
+.lg-sep {
+  color: var(--hairline-strong);
+}
+
+.lg-baggage {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+#legendDate {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hairline);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer #footerDate {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-note {
+  margin-top: 4px !important;
+}
+
+/* ---------- Detail bottom sheet ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity 0.22s var(--ease);
+}
+
+.modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  padding: 6px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 30px rgba(14, 23, 38, 0.16);
+  transform: translateY(24px);
+  opacity: 0;
+  transition: transform 0.22s var(--ease), opacity 0.22s var(--ease);
+  outline: none;
+}
+
+.modal.is-open .modal-backdrop {
+  opacity: 1;
+}
+
+.modal.is-open .modal-sheet {
+  transform: none;
+  opacity: 1;
+}
+
+.modal-handle {
+  width: 34px;
+  height: 3px;
+  margin: 3px auto 12px;
+  border-radius: 999px;
+  background: var(--hairline-strong);
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.modal-close:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.detail-body {
+  padding-top: 2px;
+}
+
+.detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-right: 44px;
+}
+
+.detail-code {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--am-line);
+  background: var(--am-bg);
+  color: var(--am-ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1;
+}
+
+.detail-body[data-region="일본"] .detail-code {
+  border-color: var(--jp-line);
+  background: var(--jp-bg);
+  color: var(--jp-ink);
+}
+
+.detail-body[data-region="동남아·근거리"] .detail-code {
+  border-color: var(--sea-line);
+  background: var(--sea-bg);
+  color: var(--sea-ink);
+}
+
+.detail-body[data-region="유럽"] .detail-code {
+  border-color: var(--eu-line);
+  background: var(--eu-bg);
+  color: var(--eu-ink);
+}
+
+.detail-body[data-region="미주·대양주"] .detail-code {
+  border-color: var(--am-line);
+  background: var(--am-bg);
+  color: var(--am-ink);
+}
+
+.detail-headtext {
+  min-width: 0;
+}
+
+.detail-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 7px;
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.detail-title-en {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.detail-airport {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.detail-fares {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.detail-fares.is-single {
+  grid-template-columns: 1fr;
+}
+
+.fare-card {
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+}
+
+.fare-card-alt {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.fare-label {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.fare-card-alt .fare-label {
+  color: var(--accent);
+}
+
+.fare-price {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fare-airline {
+  margin: 5px 0 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+
+.fare-meta {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.fare-card .row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.fare-baggage {
+  margin: 5px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.fare-bag-add {
+  margin: 2px 0 0;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.fare-bag-memo {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--transfer-ink);
+  word-break: keep-all;
+}
+
+.detail-baggage-line {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.detail-section {
+  margin: 18px 0 8px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.detail-rows {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.detail-rows dt {
+  margin: 0;
+  padding-top: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.detail-rows dd {
+  margin: 2px 0 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.detail-rows dt:first-child {
+  padding-top: 0;
+}
+
+.row-strong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.row-sub-text {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.check-item {
+  position: relative;
+  padding-left: 18px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.check-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.detail-warning {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.detail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.action-btn.is-primary {
+  grid-column: 1 / -1;
+  padding: 0 14px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.action-btn:not(.is-primary):hover {
+  background: var(--surface-3);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+}
+
+.action-btn .ext {
+  font-size: 10.5px;
+  opacity: 0.6;
+}
+
+/* ---------- 뜨자고 땡처리 comparison box (detail) ---------- */
+
+.detail-tt-box {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+
+.detail-tt-box.is-cheaper {
+  background: var(--deal-bg);
+  border-color: var(--deal-line);
+}
+
+.detail-tt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.detail-tt-headleft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.detail-tt-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.detail-tt-box.is-cheaper .detail-tt-badge {
+  color: var(--deal-ink);
+}
+
+.detail-tt-disc {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--deal-line);
+  background: #FFFFFF;
+  color: var(--deal-ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.detail-tt-price {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.detail-tt-box.is-cheaper .detail-tt-price {
+  color: var(--deal-ink);
+}
+
+.detail-tt-diff {
+  margin: 5px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.detail-tt-box.is-cheaper .detail-tt-diff {
+  color: var(--deal-ink);
+}
+
+.detail-tt-note {
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.detail-tt-basis {
+  margin: 5px 0 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.detail-tt-pctnote {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--faint);
+  word-break: keep-all;
+}
+
+.detail-tt-guide {
+  margin: 5px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.detail-tt-box.is-cheaper .detail-tt-guide {
+  color: var(--deal-ink);
+  opacity: 0.85;
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 560px) {
+  .wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .app-header {
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: 16px;
+  }
+
+  .header-eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.2em;
+    margin-bottom: 7px;
+  }
+
+  .app-title {
+    font-size: 23px;
+  }
+
+  .header-meta {
+    font-size: 11px;
+  }
+
+  main {
+    padding-top: 12px;
+  }
+
+  .region-tab {
+    min-height: 50px;
+  }
+
+  .flight-row {
+    padding: 12px 15px;
+    min-height: 66px;
+  }
+
+  .fc-city-name {
+    font-size: 15px;
+  }
+
+  .fc-amount {
+    font-size: 15.5px;
+  }
+
+  .fc-sub {
+    font-size: 11.5px;
+  }
+
+  .list-head {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .site-footer {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-sheet {
+    margin-bottom: 24px;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .detail-rows {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .detail-rows dt {
+    padding-top: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .detail-rows dd {
+    margin-top: 0;
+  }
+
+  .fare-price {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 359px) {
+  .header-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .app-title {
+    font-size: 19px;
+  }
+
+  .header-meta {
+    font-size: 9.5px;
+  }
+
+  .header-meta .num {
+    font-size: 9.5px;
+  }
+
+  .region-tabs {
+    gap: 0;
+  }
+
+  .rt-name {
+    font-size: 11px;
+  }
+
+  .rt-min,
+  .rt-min .num {
+    font-size: 9px;
+  }
+
+  .seg-btn {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+
+  .baggage-toggle {
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  .sort-chip {
+    font-size: 10px;
+  }
+
+  .flight-row {
+    padding: 10px 11px;
+    gap: 0 8px;
+  }
+
+  .fc-top {
+    gap: 7px;
+  }
+
+  .fc-code {
+    width: 36px;
+    height: 27px;
+    border-radius: 7px;
+    font-size: 12.5px;
+  }
+
+  .fc-city-name {
+    font-size: 12.5px;
+  }
+
+  .fc-amount {
+    font-size: 13px;
+  }
+
+  .fc-sub {
+    font-size: 10px;
+  }
+
+  .fc-sub .fc-dates .num {
+    font-size: 10px;
+  }
+
+  .fc-tt,
+  .fc-tt .num,
+  .fc-tt-disc {
+    font-size: 9px;
+  }
+
+  .tag {
+    height: 18px;
+    padding: 0 5px;
+    gap: 3px;
+    font-size: 9.5px;
+  }
+
+  .detail-fares {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .action-btn.is-primary {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* v3.4.1 secondary deal source links (뜨자고 / 에어모아 — site bundle only) */
+.action-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.action-btn.is-sub {
+  min-height: 40px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border-color: var(--hairline-strong);
+  color: var(--ink-2);
+}
+
+.action-btn.is-sub:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+}
