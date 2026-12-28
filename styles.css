@@ -2765,3 +2765,8 @@ html, body {
   background: #F9FAFB !important;
   border-color: #E5E7EB !important;
 }
+
+/* === v8.1: Hide secondary airport name for ultra-clean uniform alignment === */
+.fc-airport-name {
+  display: none !important;
+}
