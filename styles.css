@@ -2770,3 +2770,77 @@ html, body {
 .fc-airport-name {
   display: none !important;
 }
+
+/* === v8.2: Unified crisp 680px centered layout across desktop & mobile (zero giant empty gap!) === */
+.wrap,
+.header-inner,
+main#main {
+  max-width: 680px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100% !important;
+}
+
+/* Force single crisp clean 2-line board row matching 680px unified width */
+.list-head.board-head {
+  display: none !important;
+}
+/* Keep exact responsive 2-line airport row that looks gorgeous inside 680px! */
+.flight-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px 8px !important;
+  padding: 12px 16px !important;
+}
+.flight-row .fc-flag { order: 1; flex: none; }
+.flight-row .fc-airport { order: 2; flex: none; }
+.flight-row .fc-city { order: 3; flex: none; font-size: 14.5px !important; }
+.flight-row .fc-stop-cell, .flight-row .fc-badge { order: 4; margin-left: auto !important; flex: none; }
+.flight-row .fc-price-cell, .flight-row .fc-price-wrap { order: 5; flex: none; text-align: right; }
+.flight-row .fc-dates, .flight-row .fc-duration, .flight-row .fc-airline {
+  order: 10;
+  font-size: 12px !important;
+  color: #6B7280 !important;
+}
+.flight-row .fc-dates { flex-basis: auto; }
+/* Compact clean inline rose sub-row inside 680px */
+.tt-subrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 9px 16px !important;
+}
+.tt-subrow .tt-badge,
+.tt-subrow .tt-subrow-note:nth-of-type(3),
+.tt-subrow .tt-subrow-note:last-of-type {
+  display: none !important;
+}
+.tt-subrow-pricebox {
+  margin-left: auto !important;
+  flex: none !important;
+}
+
+/* Remove leftover blue tint on active region tab price */
+.region-tab.is-active .region-tab-price,
+.region-tab[aria-selected="true"] .region-tab-price,
+.region-tab-price.is-min {
+  color: #111111 !important;
+  font-weight: 700 !important;
+}
+
+/* Tighten toolbar gap cleanly inside 680px */
+.toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.list-meta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
