@@ -2487,84 +2487,94 @@ main {
   }
 }
 
-/* === v7.0: Incheon T2 Daylight Signage — Deep Slate Blue & Silver White (100% Original, Sharp & Pretty) === */
+/* === v5.1 structure === */
+.lowest-pill, .fc-lowest, #tteujagoBoard { display: none !important; }
+.fc-airport { display: inline-flex !important; align-items: center !important; gap: 5px !important; line-height: 1 !important; }
+.fc-airport-name { line-height: 19px !important; display: inline-flex !important; align-items: center !important; }
+.legend-line { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 4px 6px !important; line-height: 1.25 !important; font-size: 11px !important; }
+.legend-line .lg, .legend-line .lg-dot, .legend-line span { display: inline-flex !important; align-items: center !important; line-height: 1.2 !important; vertical-align: middle !important; }
+.tt-subrow { display: grid; grid-template-columns: 32px minmax(112px, 1.35fr) minmax(72px, 0.9fr) 74px minmax(108px, 1.1fr) 64px minmax(92px, 1.05fr) minmax(116px, 1.1fr); align-items: center; gap: 8px; padding: 8px 14px; cursor: pointer; list-style: none; font-size: 12px; }
+.tt-subrow-arrow { font-weight: 700; font-size: 13px; text-align: center; line-height: 1; }
+.tt-subrow-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tt-subrow-note { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-subrow-disc { display: inline-flex; align-items: center; justify-content: center; padding: 2px 7px; font-size: 10.5px; font-weight: 700; white-space: nowrap; width: fit-content; }
+.tt-subrow-pricebox { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+.tt-subrow-price { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tt-subrow-cmp { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 900px) {
+  .tt-subrow { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding: 8px 12px !important; }
+  .tt-subrow .tt-badge, .tt-subrow .tt-subrow-note:nth-of-type(3), .tt-subrow .tt-subrow-note:last-of-type { display: none !important; }
+  .tt-subrow-pricebox { margin-left: auto !important; flex: none !important; }
+}
+
+/* === v8.0: Timeless Monochrome Editorial Flightboard (Hyundai Card / Linear / Apple) === */
 :root {
-  --bg: #EFF3F8;
+  --bg: #FAFAFA;
   --surface: #FFFFFF;
-  --line: #DCE4EE;
-  --ink: #162436;
-  --muted: #55667B;
-  --faint: #7A8BA0;
-  --slate-blue: #274C77;
-  --slate-blue-deep: #1D3B5E;
-  --slate-blue-soft: #E8F0F9;
-  --slate-blue-line: #BFD3EA;
-  --silver: #F5F7FA;
+  --line: #E5E7EB;
+  --ink: #111111;
+  --muted: #6B7280;
+  --faint: #9CA3AF;
 }
 
 html, body {
-  background: #EFF3F8 !important;
-  color: #162436 !important;
+  background: #FAFAFA !important;
+  color: #111111 !important;
   font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
-/* Header: Sleek T2 architectural slate-blue daylight fascia */
+/* Header: pure crisp white, zero gradient, zero gimmick */
 .app-header {
-  background: linear-gradient(135deg, #214166 0%, #2D5A88 100%) !important;
-  border-bottom: none !important;
-  box-shadow: 0 2px 12px rgba(29, 59, 94, 0.14) !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E5E7EB !important;
+  box-shadow: none !important;
 }
 .app-title, .hdr-title, h1 {
-  color: #FFFFFF !important;
+  color: #111111 !important;
   font-weight: 700 !important;
-  letter-spacing: -0.025em !important;
+  letter-spacing: -0.03em !important;
 }
 .app-title::before, .hdr-title::before, h1::before {
-  content: "ICN  ";
-  color: rgba(255, 255, 255, 0.72) !important;
-  font-weight: 600 !important;
-  font-size: 0.74em !important;
-  letter-spacing: 0.14em !important;
-  margin-right: 4px !important;
+  content: none !important;
 }
 #statusText, .status-text, .header-meta {
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: #6B7280 !important;
   font-weight: 500 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
-/* Region Tabs: Clean frosted silver-white strip with crisp slate underline */
+/* Region Tabs: pure white + crisp 2px black underline */
 .region-tabs-wrap, .region-tabs {
   background: #FFFFFF !important;
-  border-bottom: 1px solid #DCE4EE !important;
+  border-bottom: 1px solid #E5E7EB !important;
 }
 .region-tab {
-  color: #55667B !important;
-  font-weight: 600 !important;
+  color: #6B7280 !important;
+  font-weight: 500 !important;
   border-radius: 0 !important;
 }
 .region-tab-price {
-  color: #7A8BA0 !important;
+  color: #9CA3AF !important;
   font-variant-numeric: tabular-nums !important;
 }
 .region-tab.is-active,
 .region-tab[aria-selected="true"] {
-  color: #1D3B5E !important;
+  color: #111111 !important;
   font-weight: 700 !important;
-  border-bottom: 2.5px solid #274C77 !important;
+  border-bottom: 2px solid #111111 !important;
 }
 .region-tab.is-active .region-tab-price,
 .region-tab[aria-selected="true"] .region-tab-price {
-  color: #274C77 !important;
+  color: #111111 !important;
 }
 
-/* Sharp architectural T2 signage controls (NO puffy white blobs!) */
+/* Clean monochrome controls */
 .segmented,
 .baggage-bar,
 .sort-chips {
-  background: #E4EBF3 !important;
-  border: 1px solid #D1DCE8 !important;
-  border-radius: 6px !important;
+  background: #F3F4F6 !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 8px !important;
   padding: 2px !important;
   box-shadow: none !important;
 }
@@ -2572,16 +2582,16 @@ html, body {
 .bag-seg,
 .sort-chip {
   background: transparent !important;
-  color: #485C73 !important;
+  color: #6B7280 !important;
   border: none !important;
-  border-radius: 4px !important;
+  border-radius: 6px !important;
   box-shadow: none !important;
   font-weight: 600 !important;
 }
 .seg-btn:hover,
 .bag-seg:hover,
 .sort-chip:hover {
-  color: #162436 !important;
+  color: #111111 !important;
 }
 .seg-btn.is-active,
 .seg-btn[aria-pressed="true"],
@@ -2589,68 +2599,71 @@ html, body {
 .bag-seg[aria-pressed="true"],
 .sort-chip.is-active,
 .sort-chip[aria-pressed="true"] {
-  background: #274C77 !important;
+  background: #111111 !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
-  box-shadow: 0 1px 2px rgba(29, 59, 94, 0.2) !important;
+  box-shadow: none !important;
 }
 
 .result-count, .meta-bar, #resultCount {
-  color: #55667B !important;
+  color: #6B7280 !important;
   font-weight: 500 !important;
 }
 .baggage-legend {
-  color: #55667B !important;
+  color: #6B7280 !important;
 }
 
-/* Crisp Silver-White Architectural Flight Board */
+/* Architectural Monochrome Table */
 .list-card, #listCard {
   background: #FFFFFF !important;
-  border: 1px solid #D4DEE9 !important;
-  border-radius: 8px !important;
-  box-shadow: 0 4px 16px rgba(39, 76, 119, 0.06) !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
   overflow: hidden !important;
 }
 .board-head, .list-head {
-  background: #274C77 !important;
-  color: #E8F0F9 !important;
-  border-bottom: none !important;
+  background: #F9FAFB !important;
+  color: #6B7280 !important;
+  border-bottom: 1px solid #E5E7EB !important;
   font-weight: 600 !important;
-  letter-spacing: 0.03em !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em !important;
 }
 
-/* Clean high-contrast zebra rows */
 .flight-row {
   background: #FFFFFF !important;
   border-radius: 0 !important;
   border-top: none !important;
   border-right: none !important;
   border-left: 3px solid transparent !important;
-  border-bottom: 1px solid #E8EEF5 !important;
+  border-bottom: 1px solid #F0F1F3 !important;
   box-shadow: none !important;
-  color: #162436 !important;
+  color: #111111 !important;
 }
 .flight-row:nth-of-type(even) {
-  background: #F7F9FC !important;
+  background: #FFFFFF !important;
 }
 .flight-row:hover {
-  background: #EDF3FA !important;
+  background: #F9FAFB !important;
 }
 
-/* #1 Cheapest Route: Crisp glacier-blue tint with slate-blue rail */
+/* #1 Cheapest Route: understated crisp charcoal rail + whisper gray tint */
 .flight-row.is-lowest {
-  background: #E8F1FB !important;
-  border-left: 3px solid #274C77 !important;
-  border-top: 1px solid #C5D8EE !important;
-  border-bottom: 1px solid #C5D8EE !important;
+  background: #F4F5F7 !important;
+  border-left: 3px solid #111111 !important;
+  border-top: none !important;
+  border-bottom: 1px solid #E5E7EB !important;
 }
 
-/* Slim, refined airport code badges matching T2 signage */
+/* Neutral clean airport code chip (slim & exact height) */
 .flight-row .fc-code {
   height: 19px !important;
   min-width: 36px !important;
   padding: 0 5px !important;
   border-radius: 4px !important;
+  background: #F3F4F6 !important;
+  border: 1px solid #E5E7EB !important;
+  color: #111111 !important;
   font-size: 10.5px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
@@ -2658,120 +2671,97 @@ html, body {
   align-items: center !important;
   justify-content: center !important;
 }
-.flight-row[data-region="일본"] .fc-code {
-  background: #FCEEF2 !important; border: 1px solid #F2CED8 !important; color: #9E3354 !important;
-}
-.flight-row[data-region="동남아·근거리"] .fc-code {
-  background: #EAF6F3 !important; border: 1px solid #C3E4DC !important; color: #196958 !important;
-}
-.flight-row[data-region="유럽"] .fc-code {
-  background: #EFEFF9 !important; border: 1px solid #D4D3EF !important; color: #4A4490 !important;
-}
-.flight-row[data-region="미주·대양주"] .fc-code {
-  background: #EAF2FA !important; border: 1px solid #C5DAEE !important; color: #245080 !important;
-}
-
 .fc-airport-name {
-  color: #617389 !important;
+  color: #6B7280 !important;
   font-size: 12px !important;
 }
 .fc-city {
-  color: #162436 !important;
+  color: #111111 !important;
   font-weight: 700 !important;
 }
 .fc-dates, .fc-duration, .fc-airline {
-  color: #485C73 !important;
+  color: #6B7280 !important;
 }
 
-/* Crisp sharp status pills */
+/* Only 5% restrained color on status pills */
 .tag-direct, .fc-stop.is-direct {
-  background: #E8F6F1 !important;
-  color: #0E6B4D !important;
-  border: 1px solid #BCE5D6 !important;
+  background: #ECFDF5 !important;
+  color: #047857 !important;
+  border: 1px solid #D1FAE5 !important;
   border-radius: 4px !important;
 }
 .tag-stopover, .fc-stop.is-stopover {
-  background: #F4F1FA !important;
-  color: #5C4A94 !important;
-  border: 1px solid #DAD1EF !important;
+  background: #F3F4F6 !important;
+  color: #4B5563 !important;
+  border: 1px solid #E5E7EB !important;
   border-radius: 4px !important;
 }
 .tag-alt, .fc-stop.is-alt {
-  background: #E8F1FB !important;
-  color: #1E4E84 !important;
-  border: 1px solid #C2D7EE !important;
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #DBEAFE !important;
   border-radius: 4px !important;
 }
 
-/* Sharp slate-blue prices */
+/* Crisp deep black prices */
 .flight-row .fc-price,
-#flightList .fc-price {
-  color: #1D3B5E !important;
-  font-weight: 800 !important;
+#flightList .fc-price,
+.flight-row.is-lowest .fc-price,
+#flightList .flight-row.is-lowest .fc-price {
+  color: #111111 !important;
+  font-weight: 700 !important;
   font-size: 15.5px !important;
   font-variant-numeric: tabular-nums !important;
 }
-.flight-row.is-lowest .fc-price,
-#flightList .flight-row.is-lowest .fc-price {
-  color: #163252 !important;
-}
 
-/* Paired Tteujago Deal Sub-row — soft luminous cool rose right under its city */
+/* Paired Tteujago Deal Sub-row: quiet, ultra-clean soft rose strip */
 .tt-subrow {
-  background: #FFF2F4 !important;
-  border-top: 1px dashed #F4C4CC !important;
-  border-bottom: 1px solid #F0C2CB !important;
-  border-left: 3px solid #D9385A !important;
+  background: #FFF7F8 !important;
+  border-top: 1px dashed #F3D1D7 !important;
+  border-bottom: 1px solid #F0CBD2 !important;
+  border-left: 3px solid #E11D48 !important;
   border-radius: 0 !important;
 }
 .tt-subrow:hover {
-  background: #FFE7EB !important;
+  background: #FFF0F2 !important;
 }
-.tt-subrow-arrow {
-  color: #D9385A !important;
-}
-.tt-subrow-tag {
-  color: #B22042 !important;
-  font-weight: 700 !important;
+.tt-subrow-arrow,
+.tt-subrow-tag,
+.tt-subrow-price,
+.tt-subrow-cmp.is-cheaper {
+  color: #BE123C !important;
 }
 .tt-subrow-note {
-  color: #7D3346 !important;
+  color: #6B7280 !important;
 }
 .tt-subrow-disc {
-  background: #FFE0E6 !important;
-  color: #B22042 !important;
-  border: 1px solid #F6B9C5 !important;
+  background: #FFE4E6 !important;
+  color: #BE123C !important;
+  border: none !important;
   border-radius: 4px !important;
 }
-.tt-subrow-price {
-  color: #B22042 !important;
-  font-weight: 800 !important;
-}
-.tt-subrow-cmp, .tt-subrow-cmp.is-cheaper {
-  color: #C22548 !important;
-}
 .tt-subrow-cmp.is-ref {
-  color: #8A5362 !important;
+  color: #9CA3AF !important;
 }
 
-/* Legend & footer clean slate */
+/* Legend & footer clean neutral */
 .legend-line, .board-footer, footer, .footer-note {
-  color: #55667B !important;
+  color: #6B7280 !important;
 }
-.legend-line .lg-direct { color: #0E6B4D !important; }
-.legend-line .lg-stop { color: #5C4A94 !important; }
-.legend-line .lg-alt { color: #1E4E84 !important; }
+.legend-line .lg-direct { color: #047857 !important; }
+.legend-line .lg-stop { color: #4B5563 !important; }
+.legend-line .lg-alt { color: #1D4ED8 !important; }
 
-/* Detail sheet crisp silver-white */
+/* Detail sheet pure white */
 .sheet, .modal, .detail-sheet {
   background: #FFFFFF !important;
-  color: #162436 !important;
-  border-top: 3px solid #274C77 !important;
+  color: #111111 !important;
+  border-top: 1px solid #E5E7EB !important;
 }
 .sheet-close, .modal-close {
-  color: #55667B !important;
+  color: #6B7280 !important;
 }
 .sheet .detail-box, .detail-card, .tt-compare-box {
-  background: #F5F8FC !important;
-  border-color: #DCE4EE !important;
+  background: #F9FAFB !important;
+  border-color: #E5E7EB !important;
 }
