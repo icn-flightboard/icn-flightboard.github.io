@@ -1,123 +1,98 @@
-<!DOCTYPE html>
-<html lang="ko" data-wide>
+<!doctype html>
+<html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F4F7FB">
-  <meta name="color-scheme" content="light">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>인천 출발 최저가 항공편</title>
-  <meta name="description" content="인천(ICN) 출발 인기 도시 왕복 최저가 항공편 18개 노선을 밝은 공항 출발 시간표 보드로 한눈에 비교하는 스냅샷. 2026-12-28 Google Flights 실측.">
-  <meta property="og:title" content="인천 출발 최저가 항공편 · ICN">
-  <meta property="og:description" content="인천(ICN) 출발 왕복 최저가 18개 노선 · Google Flights 2026-12-28 실측 스냅샷">
-  <meta property="og:type" content="website">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=20261228a" />
 </head>
 <body>
-  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="flag-bar" aria-hidden="true"><span class="fb-blue"></span><span class="fb-amber"></span></div>
 
-  <header class="app-header">
-    <div class="wrap header-inner">
-      <div class="header-row">
-        <h1 class="app-title">인천 출발 최저가</h1>
-        <p id="statusText" class="header-meta">2026-12-28 기준 · 18개 노선</p>
-      </div>
-    </div>
-  </header>
-
-  <main id="main" class="wrap">
-    <div class="region-tabs-wrap">
-      <div id="regionTabs" class="region-tabs" role="group" aria-label="권역별 최저가 요약 · 권역 필터"></div>
-    </div>
-
-    <section class="toolbar" aria-label="보기 방식과 수하물 참고">
-      <div id="modeBar" class="segmented" role="group" aria-label="항공편 보기 방식">
-        <button class="seg-btn is-active" type="button" data-mode="all" aria-pressed="true" aria-label="전체 노선 보기">전체</button>
-        <button class="seg-btn" type="button" data-mode="direct" aria-pressed="false" aria-label="직항만 — 직항 노선만 보기">직항</button>
-        <button class="seg-btn" type="button" data-mode="transfers" aria-pressed="false" aria-label="경유 — 최저가가 경유인 노선만 보기">경유</button>
-      </div>
-      <div id="baggageBar" class="segmented baggage-bar" role="group" aria-label="수하물 15kg 포함 기준">
-        <button class="bag-seg is-active" type="button" data-baggage="none" aria-pressed="true" aria-label="수하물 없음 — 기내 수하물만">없음</button>
-        <button class="bag-seg" type="button" data-baggage="oneway" aria-pressed="false" aria-label="수하물 15kg 편도 — 편도 위탁 수하물 참고가 합산">15kg 편도</button>
-        <button class="bag-seg" type="button" data-baggage="roundtrip" aria-pressed="false" aria-label="수하물 15kg 왕복 — 왕복 위탁 수하물 참고가 합산">15kg 왕복</button>
-      </div>
-    </section>
-
-    <div class="list-meta">
-      <p id="resultCount" class="result-count" aria-live="polite">노선을 불러오는 중…</p>
-      <div id="sortChips" class="sort-chips" role="group" aria-label="정렬 기준">
-        <button class="sort-chip is-active" type="button" data-sort="price" aria-pressed="true">최저가순</button>
-        <button class="sort-chip" type="button" data-sort="duration" aria-pressed="false">비행시간순</button>
-      </div>
-    </div>
-
-    <section id="listCard" class="list-card" aria-label="인천 출발 최저가 노선 목록">
-      <div class="list-head board-head" aria-hidden="true">
-        <span class="bh-flag">국기</span>
-        <span class="bh-airport">공항</span>
-        <span class="bh-city">도시</span>
-        <span class="bh-stop">운항</span>
-        <span class="bh-dates">일정</span>
-        <span class="bh-dur">비행</span>
-        <span class="bh-airline">항공사</span>
-        <span class="bh-price">가격</span>
-      </div>
-      <ul id="flightList" class="rows" aria-label="인천 출발 최저가 노선"></ul>
-    </section>
-
-    <div id="emptyState" class="empty-state" hidden>
-      <p class="empty-title">조건에 맞는 노선이 없습니다</p>
-      <p class="empty-desc">보기 방식이나 권역 필터를 바꿔 보세요.</p>
-      <button id="resetFilters" class="reset-btn" type="button">필터 초기화</button>
-    </div>
-
-    <section id="tteujagoBoard" class="tteujago-board" aria-label="뜨자고 땡처리 특가" hidden>
-      <div class="tt-board-head">
-        <div class="tt-board-title-row">
-          <h2 class="tt-board-title">뜨자고 땡처리</h2>
-          <span id="tteujagoCount" class="tt-board-count">6개 노선</span>
-        </div>
-        <p class="tt-board-sub">구글 플라이트 기준 일정과 출발일·항공사·수하물 조건이 다른 임박 특가입니다 (통상 위탁 15kg 포함 확인 권장)</p>
-      </div>
-      <div class="tt-col-head" aria-hidden="true">
-        <span>국기</span>
-        <span>공항</span>
-        <span>도시</span>
-        <span>유형</span>
-        <span>출발일</span>
-        <span>할인</span>
-        <span>가격</span>
-        <span>구글 비교</span>
-      </div>
-      <ul id="tteujagoList" class="tt-rows" aria-label="뜨자고 땡처리 노선 목록"></ul>
-    </section>
-
-    <p id="legendNote" class="legend-line"><span class="lg lg-direct">직항</span><span class="lg-sep"> · </span><span class="lg lg-transfer">경유</span><span class="lg-sep"> · </span><span class="lg lg-alt">직항 대안</span>(직항만 보기 시) | Google Flights <time id="legendDate" datetime="2026-12-28">2026-12-28</time> 실측 · 예매 전 수하물 포함 총액 재확인<span id="baggageLegend" class="lg-baggage" data-text=" · 수하물 15kg 왕복 참고치: LCC 왕복 사전구매(일본 +8만·동남아 +12만, 진에어·FSC +0원) · 피치항공은 20kg 기준 상이(별도 확인 권장) · 귀국편 통화·운임별 상이" hidden></span></p>
-  </main>
-
-  <footer class="site-footer">
+  <div class="sticky-head">
     <div class="wrap">
-      <p>가격은 <time id="footerDate" datetime="2026-12-28">2026-12-28</time> Google Flights 조회 시점의 스냅샷(성인 1인 · 왕복 · 이코노미 · 최저가순)이며 실시간으로 변동될 수 있습니다. 세금·수수료가 포함되어 있고 위탁 수하물·좌석 지정 등은 별도일 수 있으니 예약 전 항공사·예약처 운임 조건을 확인하세요.</p>
-      <p class="footer-note">이 페이지는 가격 비교·예약 서비스가 아니라 조회 시점의 스냅샷입니다.</p>
-    </div>
-  </footer>
+      <header class="site-head">
+        <div class="head-left">
+          <h1 class="brand-title"><span aria-hidden="true">✈️</span> 인천 출발 최저가 <span class="brand-count" id="brandCount">18개</span></h1>
+        </div>
+        <div class="head-right">
+          <span class="date-pill" id="datePill">12/28 기준</span>
+          <button type="button" class="rf-pill" id="directRefreshBtn" aria-label="갱신 요청">↻</button>
+        </div>
+      </header>
 
-  <div id="detailModal" class="modal" hidden>
-    <div id="modalBackdrop" class="modal-backdrop"></div>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle" tabindex="-1">
-      <div class="modal-handle" aria-hidden="true"></div>
-      <button id="detailClose" class="modal-close" type="button" aria-label="상세 닫기">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-      <div id="detailBody" class="detail-body"></div>
+      <div class="filter-row" role="tablist" aria-label="핵심 필터">
+        <button type="button" class="f-tab active" data-filter="all">전체 <span class="f-cnt" id="cntAll">18</span></button>
+        <button type="button" class="f-tab" data-filter="deal">🔥 땡처리 있음 <span class="f-cnt" id="cntDeal">6</span></button>
+        <button type="button" class="f-tab" data-filter="direct">직항만 <span class="f-cnt" id="cntDirect">12</span></button>
+        <button type="button" class="f-tab" data-filter="bag15">15kg 포함 <span class="f-cnt" id="cntBag">12</span></button>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="sort-pills" role="group" aria-label="정렬">
+          <button type="button" class="s-pill active" data-sort="price">최저가순</button>
+          <button type="button" class="s-pill" data-sort="duration">비행시간순</button>
+          <button type="button" class="s-pill" data-sort="discount">할인율순</button>
+        </div>
+        <div class="bag-pills" role="group" aria-label="수하물 기준">
+          <button type="button" class="b-pill active" data-bag="none">기본</button>
+          <button type="button" class="b-pill" data-bag="oneway">+15kg 편도</button>
+          <button type="button" class="b-pill" data-bag="round">+15kg 왕복</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <main class="wrap main">
+    <div class="list-head" aria-hidden="true">
+      <span class="lh-dest">노선 · 일정</span>
+      <span class="lh-meta">운항</span>
+      <span class="lh-price">왕복 최저</span>
+    </div>
+
+    <section class="route-list" id="routeList" aria-label="노선 목록"></section>
+
+    <footer class="foot">
+      <p>성인 1인 · 왕복 · 이코노미 기준 · 가격은 조회 시점 실측이며 수시 변동됩니다.</p>
+      <p>수하물 추정가: 진에어·FSC·뜨자고(통상) 0원 / LCC 일본 편도 +4만·동남아 +6만 / 피치 20kg 별도</p>
+    </footer>
+  </main>
+
+  <div class="modal-bg" id="modalBg" hidden></div>
+  <div class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+    <div class="sheet-bar"><span class="sheet-grab"></span></div>
+    <button type="button" class="sheet-x" id="detailClose" aria-label="닫기">✕</button>
+    <div class="sheet-head">
+      <div class="d-sub" id="dSub"></div>
+      <h2 class="d-title" id="dTitle"></h2>
+    </div>
+    <div class="sheet-body" id="detailBody"></div>
+    <div class="sheet-actions" id="staticRouteActions">
+    <div class="static-links" data-route="cts"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDQ1RTGh4SCjIwMjctMDItMTlqBwgBEgNDVFNyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/cts/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-CTS-20270216/CTS-ICN-20270219?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="tyo"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDVFlPGh4SCjIwMjctMDItMTlqBwgBEgNUWU9yBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/tyoa/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-TYO-20270216/TYO-ICN-20270219?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="kix"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDS0lYGh4SCjIwMjctMDItMTlqBwgBEgNLSVhyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/kix/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-KIX-20270216/KIX-ICN-20270219?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="fuk"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDRlVLGh4SCjIwMjctMDItMTlqBwgBEgNGVUtyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/fuk/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-FUK-20270216/FUK-ICN-20270219?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="oka"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDT0tBGh4SCjIwMjctMDItMTlqBwgBEgNPS0FyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/oka/270216/270219/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-OKA-20270216/OKA-ICN-20270219?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="tpe"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDVFBFGh4SCjIwMjctMDItMjBqBwgBEgNUUEVyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/tpe/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-TPE-20270216/TPE-ICN-20270220?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="hkg"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDSEtHGh4SCjIwMjctMDItMjBqBwgBEgNIS0dyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/hkg/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-HKG-20270216/HKG-ICN-20270220?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="bkk"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDQktLGh4SCjIwMjctMDItMjBqBwgBEgNCS0tyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/bkk/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-BKK-20270216/BKK-ICN-20270220?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="dad"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDREFEGh4SCjIwMjctMDItMjBqBwgBEgNEQURyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/dad/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-DAD-20270216/DAD-ICN-20270220?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="sin"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDU0lOGh4SCjIwMjctMDItMjBqBwgBEgNTSU5yBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/sin/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-SIN-20270216/SIN-ICN-20270220?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="dps"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDRFBTGh4SCjIwMjctMDItMjBqBwgBEgNEUFNyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/dps/270216/270220/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-DPS-20270216/DPS-ICN-20270220?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="cdg"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDQ0RHGh4SCjIwMjctMDItMjJqBwgBEgNDREdyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/cdg/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-CDG-20270216/CDG-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="lhr"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDTEhSGh4SCjIwMjctMDItMjJqBwgBEgNMSFJyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/lhr/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-LHR-20270216/LHR-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="fco"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDRkNPGh4SCjIwMjctMDItMjJqBwgBEgNGQ09yBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/fco/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-FCO-20270216/FCO-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="nyc"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDTllDGh4SCjIwMjctMDItMjJqBwgBEgNOWUNyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/nyca/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-NYC-20270216/NYC-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="lax"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDTEFYGh4SCjIwMjctMDItMjJqBwgBEgNMQVhyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/lax/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-LAX-20270216/LAX-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="hnl"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDSE5MGh4SCjIwMjctMDItMjJqBwgBEgNITkxyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/hnl/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-HNL-20270216/HNL-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    <div class="static-links" data-route="syd"><a class="bk-btn primary" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDSUNOcgcIARIDU1lEGh4SCjIwMjctMDItMjJqBwgBEgNTWURyBwgBEgNJQ05AAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">구글 플라이트</a><a class="bk-btn" href="https://www.skyscanner.co.kr/transport/flights/icn/syd/270216/270222/?adults=1&cabinclass=economy&currency=KRW&locale=ko-KR" target="_blank" rel="noopener">스카이스캐너</a><a class="bk-btn" href="https://flight.naver.com/flights/international/ICN-SYD-20270216/SYD-ICN-20270222?adult=1&fareType=Y" target="_blank" rel="noopener">네이버 항공권</a></div>
+    </div>
+  </div>
+
+  <div class="gas-toast" id="gasToast" hidden></div>
+
+  <script src="data.js?v=20261228a"></script>
+  <script src="app.js?v=20261228a"></script>
 </body>
 </html>
