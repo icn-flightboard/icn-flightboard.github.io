@@ -138,7 +138,6 @@
   }
 
   function matchFilter(v) {
-    if (state.filter === "deal") return Boolean(v.deal);
     if (state.filter === "direct") return v.stops === 0;
     if (state.filter === "bag15") return v.bag;
     return true;
@@ -219,7 +218,6 @@
   function renderCounts() {
     var base = rowsFor(state.month, state.region);
     document.getElementById("cntAll").textContent = base.length;
-    document.getElementById("cntDeal").textContent = base.filter(function (v) { return Boolean(v.deal); }).length;
     document.getElementById("cntDirect").textContent = base.filter(function (v) { return v.stops === 0; }).length;
     document.getElementById("cntBag").textContent = base.filter(function (v) { return v.bag; }).length;
   }
