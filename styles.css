@@ -407,7 +407,6 @@ html, body {
   white-space: nowrap;
 }
 .r-sub.down { color: var(--green); font-weight: 600; }
-.r-sub.snap { color: #64748b; }
 
 /* Inline Tteujago sub-row */
 .deal-row {

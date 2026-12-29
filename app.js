@@ -3,7 +3,6 @@
   "use strict";
 
   var D = window.ICN_FLIGHTS_DATA || {};
-  var ROUTES = D.routes || [];
   var AM = D.airmoa || {};
   var AM_DESTS = AM.dests || [];
   var TT = D.tteujago || {};
@@ -51,20 +50,9 @@
   function monthTitle(mo) { return String(mo || "").slice(0, 4) + "년 " + Number(String(mo || "").slice(5, 7)) + "월"; }
   function cityKey(country, city) { return String(country || "") + "|" + String(city || ""); }
 
-  function curatedRegion(r) {
-    if (r.region === "일본") return "일본";
-    if (r.region === "동남아·근거리") return "동남아";
-    if (r.region === "유럽") return "유럽";
-    if (r.country === "호주" || r.country === "뉴질랜드") return "오세아니아";
-    if (r.country === "미국" || r.country === "캐나다") return "미주";
-    return r.region || "기타";
-  }
-
-  /* ------------------------------------------------------------ 도시 목록 만들기 */
+  /* ------------------------------------------------------------ 도시 목록 만들기 (airmoa.kr 자동 갱신 데이터만) */
   var dests = [];
   var byKey = {};
-  var curatedByKey = {};
-  ROUTES.forEach(function (r) { curatedByKey[cityKey(r.country, r.city)] = r; });
 
   AM_DESTS.forEach(function (d) {
     var dest = {
@@ -73,47 +61,16 @@
       country: d.country,
       region: d.region || "기타",
       codes: (d.codes || []).slice(),
-      m: d.m || {},
-      curated: null,
-      curatedOnly: false
+      m: d.m || {}
     };
     dests.push(dest);
     byKey[dest.key] = dest;
   });
 
-  var EXTRA_REGIONS = [];
-  ROUTES.forEach(function (r) {
-    var key = cityKey(r.country, r.city);
-    var dest = byKey[key];
-    if (dest) { dest.curated = r; return; }
-    if (r.priceKrw == null) return;
-    var reg = curatedRegion(r);
-    var parts = String(r.sampleDates || "").split("~").map(function (x) { return x.trim(); });
-    var dep = parts[0] || "";
-    var ret = parts[1] || "";
-    var mo = dep.slice(0, 7);
-    var nb = String(r.tripDays || "").match(/(\d+)\s*박/);
-    var nights = nb ? Number(nb[1]) : null;
-    var fare = {
-      p: r.priceKrw, c: r.airport, a: r.airline, d: dep, r: ret, nt: nights,
-      s: "Google Flights", st: r.stops, du: r.duration, g: 1
-    };
-    var mObj = {};
-    if (mo) mObj[mo] = { n: 1, t: [fare] };
-    dest = {
-      key: key, city: r.city, country: r.country, region: reg,
-      codes: [r.airport], m: mObj, curated: r, curatedOnly: true
-    };
-    dests.push(dest);
-    byKey[key] = dest;
-    if (REGION_ORDER.indexOf(reg) === -1 && EXTRA_REGIONS.indexOf(reg) === -1) EXTRA_REGIONS.push(reg);
-  });
-
+  var REGIONS = REGION_ORDER.slice();
   dests.forEach(function (d) {
-    if (!d.curated && curatedByKey[d.key]) d.curated = curatedByKey[d.key];
+    if (REGIONS.indexOf(d.region) === -1) REGIONS.push(d.region);
   });
-
-  var REGIONS = REGION_ORDER.concat(EXTRA_REGIONS);
 
   var MONTH_SET = {};
   (AM.months || []).forEach(function (m) { MONTH_SET[m] = 1; });
@@ -163,7 +120,6 @@
       var d = DEALS[dest.codes[i]];
       if (d && d.priceKrw) return d;
     }
-    if (dest.curated && dest.curated.tteujago && dest.curated.tteujago.priceKrw) return dest.curated.tteujago;
     return null;
   }
 
@@ -227,8 +183,7 @@
 
     var foot = "데이터 갱신: airmoa.kr " + (up ? up.replace("T", " ").slice(0, 16) : "-") + " KST";
     if (TT.checkedAt) foot += " · 뜨자고 " + TT.checkedAt;
-    if (D.meta && D.meta.checkedAt) foot += " · Google Flights 스냅샷 " + D.meta.checkedAt;
-    foot += " · 매일 08:30 KST 자동 갱신";
+    foot += " · 매일 08:57 KST 자동 갱신";
     document.getElementById("footUpdated").textContent = foot;
   }
 
@@ -290,9 +245,6 @@
       subCls = "r-sub down";
     } else if (v.disc != null && v.disc < 0) {
       sub = "평소보다 " + Math.abs(v.disc) + "%↑";
-    } else if (f.g) {
-      sub = "Google Flights 스냅샷";
-      subCls = "r-sub snap";
     } else if (f.s) {
       sub = f.s;
     }
@@ -328,12 +280,11 @@
 
     var monthLabel = state.month === "all" ? "전체 기간" : monthTitle(state.month);
     var regionLabel = state.region === "all" ? "전체 권역" : state.region;
-    var hasSnapshot = rows.some(function (v) { return v.fare.g; });
 
     if (rows.length) {
       var minP = Math.min.apply(null, rows.map(function (v) { return v.fare.p; }));
       resultLine.innerHTML = "<span><span class='rl-strong'>" + esc(monthLabel) + "</span> · " + esc(regionLabel) +
-        " " + rows.length + "개 도시" + (hasSnapshot ? " · 일부 Google Flights 스냅샷" : "") + "</span>" +
+        " " + rows.length + "개 도시</span>" +
         "<span>최저 <span class='rl-strong'>" + won(minP) + "</span></span>";
     } else {
       resultLine.innerHTML = "<span><span class='rl-strong'>" + esc(monthLabel) + "</span> · " + esc(regionLabel) + " 0개 도시</span>";
@@ -345,7 +296,7 @@
       var rms = regionMonths(state.region);
       if (rms.length && rms.length <= 5) {
         noteText = state.region + "은 airmoa.kr 수집 데이터가 " + rms.length + "개월(" +
-          rms.map(monthShort).join(", ") + ")뿐이에요. Google Flights 스냅샷이 있는 도시는 2027년 2월에 함께 보여요.";
+          rms.map(monthShort).join(", ") + ")뿐이에요.";
       }
     }
     regionNote.hidden = !noteText;
@@ -407,8 +358,7 @@
     var b = bestOf(dest, state.month) || bestOf(dest, "all");
     if (!b) return;
     var f = b.fare;
-    var c = dest.curated;
-    var code = f.c || dest.codes[0] || (c && c.airport) || "";
+    var code = f.c || dest.codes[0] || "";
     var flag = FLAGS[dest.country] || "🌍";
     var disc = discOf(f);
     var stops = stopsOf(f);
@@ -440,16 +390,6 @@
           (f.w ? " · 주말 포함" : "") + (f.h ? " · 공휴일 포함" : "") + "</strong></div>"
         : "") +
       '<div class="d-kv"><span>수하물</span><strong>' + esc(bagLine) + "</strong></div>";
-
-    if (dest.curatedOnly && c) {
-      if (c.direct && c.direct.priceKrw) {
-        main += '<div class="d-kv"><span>직항 대안</span><strong>' + won(c.direct.priceKrw) + " · " +
-          esc(koAirline(c.direct.airline)) + (c.direct.duration ? " · " + esc(c.direct.duration) : "") + "</strong></div>";
-      }
-      if (c.via) main += '<p class="d-note">경유: ' + esc(c.via) + "</p>";
-      if (c.decisionNote) main += '<p class="d-note">' + esc(c.decisionNote) + "</p>";
-      main += '<p class="d-note">airmoa.kr에는 이 도시 데이터가 없어 2026-12-28 Google Flights 실측값만 보여요.</p>';
-    }
     main += "</div>";
 
     var body = main;
@@ -484,24 +424,6 @@
       }
       grid += "</div>";
       body += grid;
-    }
-
-    // Google Flights 실측 참고 (2026-12-28 스냅샷 · airmoa에도 있는 도시)
-    if (c && !dest.curatedOnly && c.priceKrw != null) {
-      var cStops = stopsOf({ st: c.stops });
-      body += '<div class="d-box"><h3>Google Flights 실측 참고 · ' + esc(c.checkedAt || "2026-12-28") + " 조회</h3>" +
-        '<div class="d-kv"><span>최저가</span><strong>' + won(c.priceKrw) + "</strong></div>" +
-        '<div class="d-kv"><span>항공사 · 운항</span><strong>' + esc(koAirline(c.airline)) + " · " + stopText(cStops) +
-        (c.duration ? " · " + esc(c.duration) : "") + "</strong></div>" +
-        '<div class="d-kv"><span>예시 일정</span><strong>' + esc(c.sampleDates || "") +
-        (c.tripDays ? " (" + esc(c.tripDays) + ")" : "") + "</strong></div>" +
-        (c.direct && c.direct.priceKrw
-          ? '<div class="d-kv"><span>직항 대안</span><strong>' + won(c.direct.priceKrw) + " · " +
-            esc(koAirline(c.direct.airline)) + (c.direct.duration ? " · " + esc(c.direct.duration) : "") + "</strong></div>"
-          : "") +
-        (c.via ? '<p class="d-note">경유: ' + esc(c.via) + "</p>" : "") +
-        (c.decisionNote ? '<p class="d-note">' + esc(c.decisionNote) + "</p>" : "") +
-        '<p class="d-note">2026-12-28 조회 스냅샷이라 지금 가격과 다를 수 있어요.</p></div>';
     }
 
     // 뜨자고 땡처리 비교

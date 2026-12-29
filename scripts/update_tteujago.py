@@ -3,15 +3,15 @@
 """뜨자고(tteujago.co.kr/ttang.php) 땡처리 + airmoa.kr 월별 ICN 직항 특가를 data.js에 반영.
 
 - 표준 라이브러리만 사용합니다.
+- data.js에는 자동 갱신 데이터만 담습니다: `meta` · `airmoa` · `tteujago` (고정 스냅샷 없음).
 - 두 소스를 각각 독립적으로 수집합니다. 한쪽이 실패하면 그 소스의 기존 값은 그대로 두고 다른 쪽만 갱신합니다.
-  · 뜨자고: 각 노선의 `tteujago` 필드, `meta.tteujagoCheckedAt`, 그리고 ICN 직항 전체 목록 `tteujago.deals`
+  · 뜨자고: `meta.tteujagoCheckedAt`, 그리고 ICN 직항 전체 목록 `tteujago.deals`
   · airmoa: `airmoa` 객체 (월별·권역별 ICN 직항 특가 집계 — scripts/fetch_airmoa.py)
-  Google Flights 기본 가격·항공사·수하물 등 다른 필드는 절대 건드리지 않습니다.
-- 뜨자고: 네트워크 실패, 파싱 0건, 우리 노선과 매칭 0건이면 뜨자고 필드를 건드리지 않습니다.
+- 뜨자고: 네트워크 실패, 파싱 0건, airmoa 도시와 매칭 0건이면 뜨자고 필드를 건드리지 않습니다.
 - airmoa: 파일 하나라도 못 받거나 유효 행이 너무 적으면 `airmoa`를 건드리지 않습니다.
 - 둘 다 실패하면 data.js를 덮어쓰지 않고 오류로 끝납니다.
-- `--history data/history.json`을 주면 그날 화면에 보이는 값(Google Flights 최저가 + 뜨자고 땡처리)을
-  하루 1줄로 남깁니다. 며칠이 쌓이면 그 기록만으로 노선별 중앙값·오늘 차이를 계산할 수 있습니다.
+- `--history data/history.json`을 주면 그날 화면에 보이는 자동 갱신 값(airmoa 도시별 최저가 + 뜨자고 땡처리)을
+  하루 1줄로 남깁니다. 며칠이 쌓이면 그 기록만으로 도시별 중앙값·오늘 차이를 계산할 수 있습니다.
   기록은 data.js를 쓴 뒤에만 남기며, 기록 실패는 경고로만 끝나고 data.js는 그대로 유지됩니다.
 
 사용법:
@@ -44,7 +44,7 @@ DEFAULT_DATA = Path(__file__).resolve().parent.parent / "data.js"
 DEFAULT_HISTORY = Path(__file__).resolve().parent.parent / "data" / "history.json"
 HISTORY_KEEP_DAYS = 90
 HISTORY_MIN_DAYS_FOR_MEDIAN = 7
-HISTORY_VERSION = 1
+HISTORY_VERSION = 2
 KST = _dt.timezone(_dt.timedelta(hours=9))
 USER_AGENT = "Mozilla/5.0 (compatible; icn-flights-tteujago-updater/1.0; +https://tteujago.co.kr/ttang.php)"
 
@@ -164,30 +164,30 @@ def load_data_js(path):
         data = json.loads(m.group(1))
     except ValueError as e:
         raise UpdateError("data.js JSON 파싱 실패: %s" % e)
-    if not isinstance(data, dict) or not isinstance(data.get("routes"), list) or not data["routes"]:
-        raise UpdateError("data.js에 routes 배열이 없습니다.")
+    if not isinstance(data, dict) or not isinstance(data.get("airmoa"), dict) or not data["airmoa"].get("dests"):
+        raise UpdateError("data.js에 airmoa 데이터가 없습니다.")
     return src, m, data
 
 
+def airmoa_code_map(data):
+    """airmoa 도시들의 공항 코드 -> 도시명."""
+    out = {}
+    for dest in (data.get("airmoa") or {}).get("dests", []):
+        for code in dest.get("codes") or []:
+            out[str(code).upper()] = dest.get("city") or ""
+    return out
+
+
 def apply_updates(data, parsed, today):
-    """data를 제자리에서 갱신하고 (갱신 목록, 제거 목록)을 돌려준다."""
-    matched, removed = [], []
-    for r in data["routes"]:
-        code = str(r.get("airport") or "").upper()
-        hit = parsed.get(code)
-        if hit:
-            r["tteujago"] = {
-                "priceKrw": int(hit["priceKrw"]),
-                "note": hit["note"],
-                "url": hit["url"],
-                "checkedAt": today,
-            }
-            matched.append((r.get("id", ""), code, int(hit["priceKrw"]), hit["note"]))
-        elif "tteujago" in r:
-            del r["tteujago"]
-            removed.append((r.get("id", ""), code))
+    """meta.tteujagoCheckedAt를 갱신하고 airmoa 도시와 코드가 맞는 땡처리 목록을 돌려준다."""
+    code_map = airmoa_code_map(data)
+    matched = []
+    for code in sorted(parsed):
+        if code in code_map:
+            hit = parsed[code]
+            matched.append((code_map[code], code, int(hit["priceKrw"]), hit["note"]))
     data.setdefault("meta", {})["tteujagoCheckedAt"] = today
-    return matched, removed
+    return matched, []
 
 
 def build_tteujago_store(parsed, today):
@@ -208,7 +208,7 @@ def build_tteujago_store(parsed, today):
 
 
 def render_data_js(prefix, data, suffix):
-    """routes·meta는 읽기 좋게 들여쓰고, 큰 airmoa·tteujago 집계는 한 줄로 압축해 모바일 로딩을 가볍게 한다."""
+    """meta는 읽기 좋게 들여쓰고, 큰 airmoa·tteujago 집계는 한 줄로 압축해 모바일 로딩을 가볍게 한다."""
     lines = ["{"]
     keys = list(data.keys())
     for i, k in enumerate(keys):
@@ -227,23 +227,35 @@ def render_data_js(prefix, data, suffix):
 
 # ---------------------------------------------------------------- daily history
 def history_entry(data):
-    """그날 화면에 보이는 값만 기록한다 (Google Flights 스냅샷 가격 + 뜨자고 땡처리 가격).
+    """그날 화면에 보이는 자동 갱신 값만 기록한다 (airmoa 도시별 최저가 + 뜨자고 땡처리 가격).
 
     확인하지 못한 값은 넣지 않는다. 계산·추정값은 넣지 않는다.
     """
     day = {}
-    for r in data.get("routes", []):
-        code = str(r.get("airport") or "").upper()
-        if not code:
+    for dest in (data.get("airmoa") or {}).get("dests", []):
+        best = None
+        best_code = ""
+        for entry in (dest.get("m") or {}).values():
+            fares = (entry or {}).get("t") or []
+            if not fares:
+                continue
+            f = fares[0]
+            p = f.get("p")
+            if not isinstance(p, int):
+                continue
+            if best is None or p < best:
+                best = p
+                best_code = str(f.get("c") or "").upper()
+        code = best_code or str((dest.get("codes") or [""])[0] or "").upper()
+        if best is None or not code:
             continue
-        item = {}
-        if isinstance(r.get("priceKrw"), int):
-            item["googleKrw"] = r["priceKrw"]
-        tt = r.get("tteujago")
-        if isinstance(tt, dict) and isinstance(tt.get("priceKrw"), int):
-            item["tteujagoKrw"] = tt["priceKrw"]
-        if item:
-            day["ICN-" + code] = item
+        day["ICN-" + code] = {"airmoaKrw": best}
+    deals = (data.get("tteujago") or {}).get("deals") or {}
+    for code, deal in deals.items():
+        key = "ICN-" + str(code).upper()
+        p = deal.get("priceKrw")
+        if isinstance(p, int) and key in day:
+            day[key]["tteujagoKrw"] = p
     return day
 
 
@@ -267,7 +279,7 @@ def append_history(path, data, today, out=sys.stdout):
     store = load_history(path)
     entry = history_entry(data)
     if not entry:
-        raise UpdateError("기록할 가격이 없습니다 (routes.priceKrw 확인).")
+        raise UpdateError("기록할 가격이 없습니다 (airmoa.dests 확인).")
     store["days"][today] = entry
     days = sorted(store["days"])
     if len(days) > HISTORY_KEEP_DAYS:
@@ -297,8 +309,8 @@ def summarize_history(store, min_days=HISTORY_MIN_DAYS_FOR_MEDIAN):
     today = days[-1]
     rows = []
     for code in sorted(store["days"][today]):
-        series = [store["days"][d][code]["googleKrw"] for d in days if code in store["days"][d]
-                  and isinstance(store["days"][d][code].get("googleKrw"), int)]
+        series = [store["days"][d][code]["airmoaKrw"] for d in days if code in store["days"][d]
+                  and isinstance(store["days"][d][code].get("airmoaKrw"), int)]
         if len(series) < min_days:
             continue
         series_sorted = sorted(series)
@@ -379,9 +391,10 @@ def run(dry_run=False, input_path=None, data_path=DEFAULT_DATA, today=None, time
                     "인천 ICN 출발 직항 땡처리 노선을 0건 파싱했습니다. 페이지 구조가 바뀌었을 수 있어 "
                     "기존 tteujago 값을 그대로 둡니다."
                 )
-            if not any(str(r.get("airport") or "").upper() in parsed for r in data["routes"]):
+            code_map = airmoa_code_map(data)
+            if not any(code in code_map for code in parsed):
                 raise UpdateError(
-                    "뜨자고에서 ICN 직항 %d개 노선을 찾았지만 우리 대표 노선과 매칭이 0건입니다. "
+                    "뜨자고에서 ICN 직항 %d개 노선을 찾았지만 airmoa 도시와 매칭이 0건입니다. "
                     "기존 tteujago 값을 그대로 둡니다." % len(parsed)
                 )
             matched, removed = apply_updates(data, parsed, today)
@@ -389,13 +402,10 @@ def run(dry_run=False, input_path=None, data_path=DEFAULT_DATA, today=None, time
             tt_ok = True
 
             print("[update_tteujago] tteujago source: %s" % source_label, file=out)
-            print("[update_tteujago] tteujago parsed ICN direct routes: %d · matched: %d"
+            print("[update_tteujago] tteujago parsed ICN direct routes: %d · airmoa cities matched: %d"
                   % (len(parsed), len(matched)), file=out)
-            for rid, code, price, note in matched:
-                print("  - %-4s %s  %s원  (%s)" % (rid, code, format(price, ","), note), file=out)
-            if removed:
-                print("[update_tteujago] tteujago no longer listed: %s"
-                      % ", ".join("%s(%s)" % (rid, code) for rid, code in removed), file=out)
+            for city, code, price, note in matched:
+                print("  - %s (%s)  %s원  (%s)" % (city, code, format(price, ","), note), file=out)
         except UpdateError as e:
             warnings.append("tteujago: %s" % e)
             print("[update_tteujago] WARN tteujago: %s" % e, file=out)
