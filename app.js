@@ -115,23 +115,83 @@
     return false;
   }
 
+  /* 뜨자고 땡처리의 출발월(YYYY-MM) — depart "M/D" + checkedAt 기준으로 해석한다. 알 수 없으면 "" */
+  function dealMonthOf(deal) {
+    var m = String(deal.depart || "").match(/^(\d{1,2})\/(\d{1,2})$/);
+    var c = String(deal.checkedAt || TT.checkedAt || "").match(/^(\d{4})-(\d{1,2})/);
+    if (!m || !c) return "";
+    var y = Number(c[1]);
+    var mo = Number(m[1]);
+    if (mo < Number(c[2])) y += 1;
+    return y + "-" + (mo < 10 ? "0" + mo : String(mo));
+  }
+
+  function dealDateOf(deal) {
+    var mo = dealMonthOf(deal);
+    var m = String(deal.depart || "").match(/^(\d{1,2})\/(\d{1,2})$/);
+    if (!mo || !m) return "";
+    var d = Number(m[2]);
+    return mo + "-" + (d < 10 ? "0" + d : String(d));
+  }
+
+  function pctNum(s) {
+    var m = String(s || "").match(/(\d+(?:\.\d+)?)\s*%/);
+    return m ? Number(m[1]) : null;
+  }
+
   function destDeal(dest) {
+    var best = null;
     for (var i = 0; i < dest.codes.length; i++) {
-      var d = DEALS[dest.codes[i]];
-      if (d && d.priceKrw) return d;
+      var code = dest.codes[i];
+      var d = DEALS[code];
+      if (d && d.priceKrw && (!best || d.priceKrw < best.price)) {
+        best = {
+          code: code,
+          price: d.priceKrw,
+          depart: d.depart || "",
+          pct: d.pct || "",
+          url: d.url || "",
+          dealCount: d.dealCount,
+          checkedAt: d.checkedAt || TT.checkedAt || ""
+        };
+      }
     }
-    return null;
+    if (best) {
+      best.month = dealMonthOf(best);
+      best.date = dealDateOf(best);
+    }
+    return best;
+  }
+
+  /* 이 도시·월의 진짜 최저가 1개 — airmoa 최저가 vs 뜨자고(같은 달일 때만·엄격히 더 쌀 때만 뜨자고) */
+  function winnerOf(dest, month) {
+    var b = bestOf(dest, month);
+    if (!b) return null;
+    var f = b.fare;
+    var deal = destDeal(dest);
+    var eligible = !!(deal && (month === "all" || (deal.month && deal.month === month)));
+    if (eligible && deal.price < f.p) {
+      return {
+        src: "tteujago", code: deal.code, price: deal.price, month: deal.month, date: deal.date,
+        datesText: deal.depart ? deal.depart + " 출발~" : "출발일 미표기",
+        stops: 0, disc: pctNum(deal.pct), bag: false, deal: deal, airmoa: b
+      };
+    }
+    return {
+      src: "airmoa", code: f.c || (dest.codes && dest.codes[0]) || "", price: f.p, month: b.month, date: f.d,
+      stops: stopsOf(f), disc: discOf(f), bag: hasBag(f), fare: f, airmoa: b
+    };
   }
 
   function rowsFor(month, region) {
     var out = [];
     dests.forEach(function (dest) {
       if (region !== "all" && dest.region !== region) return;
-      var b = bestOf(dest, month);
-      if (!b) return;
+      var w = winnerOf(dest, month);
+      if (!w) return;
       out.push({
-        dest: dest, fare: b.fare, month: b.month, deal: destDeal(dest),
-        stops: stopsOf(b.fare), disc: discOf(b.fare), bag: hasBag(b.fare)
+        dest: dest, win: w, price: w.price, month: w.month, date: w.date,
+        stops: w.stops, disc: w.disc, bag: w.bag
       });
     });
     return out;
@@ -149,14 +209,14 @@
         var da = a.disc == null ? -999 : a.disc;
         var db = b.disc == null ? -999 : b.disc;
         if (db !== da) return db - da;
-        return a.fare.p - b.fare.p;
+        return a.price - b.price;
       }
       if (state.sort === "depart") {
-        if (a.fare.d !== b.fare.d) return a.fare.d < b.fare.d ? -1 : 1;
-        return a.fare.p - b.fare.p;
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return a.price - b.price;
       }
-      if (a.fare.p !== b.fare.p) return a.fare.p - b.fare.p;
-      if (a.fare.d !== b.fare.d) return a.fare.d < b.fare.d ? -1 : 1;
+      if (a.price !== b.price) return a.price - b.price;
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return 0;
     });
   }
@@ -223,50 +283,60 @@
   }
 
   function rowHtml(v, isBest) {
-    var d = v.dest, f = v.fare, deal = v.deal;
+    var d = v.dest, w = v.win;
     var flag = FLAGS[d.country] || "🌍";
-    var code = f.c || (d.codes && d.codes[0]) || "";
-    var dates = dateRangeShort(f.d, f.r) + (f.nt ? " (" + f.nt + "박)" : "");
+    var code = w.code || (d.codes && d.codes[0]) || "";
+    var dates = "", airline = "", dur = "";
+    var sub = "";
+    var down = false;
+
+    if (w.src === "tteujago") {
+      dates = w.datesText;
+      if (state.month === "all") {
+        var lead = w.month ? monthShort(w.month) : "";
+        if (w.deal.pct) {
+          sub = (lead ? lead + " · " : "") + String(w.deal.pct).replace(/^평소보다\s*/, "");
+          down = true;
+        } else if (lead) {
+          sub = lead + " 최저";
+        }
+      } else if (w.deal.pct) {
+        sub = w.deal.pct;
+        down = true;
+      }
+    } else {
+      var f = w.fare;
+      dates = dateRangeShort(f.d, f.r) + (f.nt ? " (" + f.nt + "박)" : "");
+      airline = koAirline(f.a);
+      dur = f.du ? '<span class="r-dur">' + esc(f.du) + "</span>" : "";
+      if (state.month === "all") {
+        sub = monthShort(w.month) + " 최저";
+        if (w.disc != null && w.disc > 0) {
+          sub = monthShort(w.month) + " · " + w.disc + "%↓";
+          down = true;
+        }
+      } else if (w.disc != null && w.disc > 0) {
+        sub = "평소보다 " + w.disc + "%↓";
+        down = true;
+      } else if (w.disc != null && w.disc < 0) {
+        sub = "평소보다 " + Math.abs(w.disc) + "%↑";
+      } else if (f.s) {
+        sub = f.s;
+      }
+    }
+
     var stopChip = v.stops === 0
       ? '<span class="r-chip direct">직항</span>'
       : '<span class="r-chip stop">' + v.stops + "회 경유</span>";
-    var dur = f.du ? '<span class="r-dur">' + esc(f.du) + "</span>" : "";
-
-    var sub = "";
-    var subCls = "r-sub";
-    if (state.month === "all") {
-      sub = monthShort(v.month) + " 최저";
-      if (v.disc != null && v.disc > 0) sub = monthShort(v.month) + " · " + v.disc + "%↓";
-      if (v.disc != null && v.disc > 0) subCls = "r-sub down";
-    } else if (v.disc != null && v.disc > 0) {
-      sub = "평소보다 " + v.disc + "%↓";
-      subCls = "r-sub down";
-    } else if (v.disc != null && v.disc < 0) {
-      sub = "평소보다 " + Math.abs(v.disc) + "%↑";
-    } else if (f.s) {
-      sub = f.s;
-    }
-
-    var dealHtml = "";
-    if (deal && deal.priceKrw) {
-      var cheaper = deal.priceKrw < f.p;
-      var parts = [];
-      if (deal.depart) parts.push(deal.depart + " 출발~");
-      if (deal.pct) parts.push(String(deal.pct).replace(/^평소보다\s*/, ""));
-      dealHtml = '<div class="deal-row" data-open="' + esc(d.key) + '">' +
-        '<span class="deal-left"><span class="deal-badge">' + (cheaper ? "더 쌈 · 뜨자고" : "뜨자고 땡처리") + "</span>" +
-        "<span>" + esc(parts.join(" · ") || "직항 땡처리") + "</span></span>" +
-        '<span class="deal-price">' + won(deal.priceKrw) + "</span></div>";
-    }
 
     return '<div class="route-group"><button type="button" class="route-row" data-open="' + esc(d.key) + '">' +
       '<div class="r-dest"><div class="r-top"><span class="r-flag">' + flag + "</span>" +
       '<span class="r-code">' + esc(code) + '</span><span class="r-city">' + esc(d.city) + "</span></div>" +
-      '<div class="r-dates">' + esc(dates) + " · " + esc(koAirline(f.a)) + "</div></div>" +
+      '<div class="r-dates">' + esc(dates) + (airline ? " · " + esc(airline) : "") + "</div></div>" +
       '<div class="r-meta">' + stopChip + dur + "</div>" +
-      '<div class="r-price-col"><div class="r-price' + (isBest ? " best" : "") + '">' + won(f.p) + "</div>" +
-      '<div class="' + subCls + '">' + esc(sub) + "</div></div>" +
-      "</button>" + dealHtml + "</div>";
+      '<div class="r-price-col"><div class="r-price' + (isBest ? " best" : "") + '">' + won(w.price) + "</div>" +
+      (sub ? '<div class="r-sub' + (down ? " down" : "") + '">' + esc(sub) + "</div>" : "") + "</div></div>" +
+      "</button></div>";
   }
 
   function renderList() {
@@ -280,10 +350,8 @@
     var regionLabel = state.region === "all" ? "전체 권역" : state.region;
 
     if (rows.length) {
-      var minP = Math.min.apply(null, rows.map(function (v) { return v.fare.p; }));
       resultLine.innerHTML = "<span><span class='rl-strong'>" + esc(monthLabel) + "</span> · " + esc(regionLabel) +
-        " " + rows.length + "개 도시</span>" +
-        "<span>최저 <span class='rl-strong'>" + won(minP) + "</span></span>";
+        " " + rows.length + "개 도시</span>";
     } else {
       resultLine.innerHTML = "<span><span class='rl-strong'>" + esc(monthLabel) + "</span> · " + esc(regionLabel) + " 0개 도시</span>";
     }
@@ -313,9 +381,9 @@
       return;
     }
 
-    var minPrice = Math.min.apply(null, rows.map(function (v) { return v.fare.p; }));
+    var minPrice = Math.min.apply(null, rows.map(function (v) { return v.price; }));
     root.innerHTML = rows.map(function (v) {
-      return rowHtml(v, rows.length > 1 && v.fare.p === minPrice);
+      return rowHtml(v, rows.length > 1 && v.price === minPrice);
     }).join("");
 
     root.querySelectorAll("[data-open]").forEach(function (el) {
@@ -353,67 +421,85 @@
   function openDetail(key) {
     var dest = byKey[key];
     if (!dest) return;
-    var b = bestOf(dest, state.month) || bestOf(dest, "all");
-    if (!b) return;
-    var f = b.fare;
-    var code = f.c || dest.codes[0] || "";
+    var w = winnerOf(dest, state.month) || winnerOf(dest, "all");
+    if (!w) return;
+    var code = w.code || dest.codes[0] || "";
     var flag = FLAGS[dest.country] || "🌍";
-    var disc = discOf(f);
-    var stops = stopsOf(f);
 
     var subParts = ["ICN → " + code, dest.region];
     if (dest.country && dest.country !== dest.region) subParts.push(dest.country);
     document.getElementById("dSub").textContent = subParts.join(" · ");
     document.getElementById("dTitle").textContent = flag + " " + dest.city + " 왕복";
 
-    var label = state.month === "all"
-      ? "전체 기간 최저 (" + monthShort(b.month) + ")"
-      : monthTitle(b.month) + " 최저가";
-    var bagLine = hasBag(f) ? "포함 추정 (항공사 기본 운임 기준)" : "포함 여부 미확인 · 운임 조건 확인";
+    var label;
+    if (state.month === "all") {
+      label = "전체 기간 최저" + (w.month ? " (" + monthShort(w.month) + ")" : "");
+    } else {
+      label = monthTitle(w.month || state.month) + " 최저가";
+    }
+    var bagLine = (w.src === "airmoa" && w.bag)
+      ? "포함 추정 (항공사 기본 운임 기준)"
+      : "포함 여부 미확인 · 운임 조건 확인";
 
     var main = '<div class="d-box">' +
-      '<div class="d-kv"><span>' + esc(label) + "</span><strong>" + won(f.p) + "</strong></div>" +
-      '<div class="d-kv"><span>일정</span><strong>' + esc(f.d + " ~ " + f.r) + (f.nt ? " · " + f.nt + "박" : "") + "</strong></div>" +
-      '<div class="d-kv"><span>항공사 · 운항</span><strong>' + esc(koAirline(f.a)) + " · " + stopText(stops) +
-      (f.du ? " · " + esc(f.du) : "") + "</strong></div>" +
-      '<div class="d-kv"><span>최저가 출처</span><strong>' + esc(f.s || "-") + "</strong></div>" +
-      (typeof f.v === "number"
-        ? '<div class="d-kv"><span>30일 평균가</span><strong>' + won(f.v) + "</strong></div>"
-        : "") +
-      (disc != null && disc !== 0
-        ? '<div class="d-kv"><span>평소 대비</span><strong>' + (disc > 0 ? disc + "% 저렴" : Math.abs(disc) + "% 비쌈") + "</strong></div>"
-        : "") +
-      (typeof f.l === "number"
-        ? '<div class="d-kv"><span>필요 연차</span><strong>' + f.l + "일" +
-          (f.w ? " · 주말 포함" : "") + (f.h ? " · 공휴일 포함" : "") + "</strong></div>"
-        : "") +
-      '<div class="d-kv"><span>수하물</span><strong>' + esc(bagLine) + "</strong></div>";
+      '<div class="d-kv"><span>' + esc(label) + "</span><strong>" + won(w.price) + "</strong></div>";
+
+    if (w.src === "tteujago") {
+      var deal = w.deal;
+      var sched = esc(w.datesText) + (deal.dealCount ? " · 싼 날짜 " + deal.dealCount + "개" : "");
+      main += '<div class="d-kv"><span>일정</span><strong>' + sched + "</strong></div>" +
+        '<div class="d-kv"><span>항공사 · 운항</span><strong>항공사 미표기 · 직항</strong></div>' +
+        '<div class="d-kv"><span>최저가 출처</span><strong>뜨자고</strong></div>' +
+        (deal.pct ? '<div class="d-kv"><span>평소 대비</span><strong>' + esc(String(deal.pct).replace(/^평소보다\s*/, "")) + "</strong></div>" : "") +
+        '<div class="d-kv"><span>수하물</span><strong>' + esc(bagLine) + "</strong></div>" +
+        '<p class="d-note">출발일·운임 조건은 예약 전 뜨자고에서 확인하세요.</p>';
+    } else {
+      var f = w.fare;
+      main += '<div class="d-kv"><span>일정</span><strong>' + esc(f.d + " ~ " + f.r) + (f.nt ? " · " + f.nt + "박" : "") + "</strong></div>" +
+        '<div class="d-kv"><span>항공사 · 운항</span><strong>' + esc(koAirline(f.a)) + " · " + stopText(w.stops) +
+        (f.du ? " · " + esc(f.du) : "") + "</strong></div>" +
+        '<div class="d-kv"><span>최저가 출처</span><strong>' + esc(f.s || "-") + "</strong></div>" +
+        (typeof f.v === "number"
+          ? '<div class="d-kv"><span>30일 평균가</span><strong>' + won(f.v) + "</strong></div>"
+          : "") +
+        (w.disc != null && w.disc !== 0
+          ? '<div class="d-kv"><span>평소 대비</span><strong>' + (w.disc > 0 ? w.disc + "% 저렴" : Math.abs(w.disc) + "% 비쌈") + "</strong></div>"
+          : "") +
+        (typeof f.l === "number"
+          ? '<div class="d-kv"><span>필요 연차</span><strong>' + f.l + "일" +
+            (f.w ? " · 주말 포함" : "") + (f.h ? " · 공휴일 포함" : "") + "</strong></div>"
+          : "") +
+        '<div class="d-kv"><span>수하물</span><strong>' + esc(bagLine) + "</strong></div>";
+    }
     main += "</div>";
 
     var body = main;
 
-    // 이 달 다른 최저 날짜 TOP 3
-    var entry = dest.m[b.month];
-    var top = (entry && entry.t) || [];
-    if (top.length > 1) {
-      body += '<div class="d-box"><h3>' + esc(monthShort(b.month)) + " 다른 최저 날짜</h3>" +
-        top.map(function (t) {
-          var td = discOf(t);
-          return '<div class="t-row"><span class="t-left"><b>' + esc(dateRangeShort(t.d, t.r)) +
-            (t.nt ? " (" + t.nt + "박)" : "") + "</b> · " + esc(koAirline(t.a)) +
-            (td != null && td > 0 ? " · " + td + "%↓" : "") + "</span>" +
-            '<span class="t-price">' + won(t.p) + "</span></div>";
-        }).join("") + "</div>";
+    // airmoa가 이 달 최저면 그 달 다른 최저 날짜 TOP 3 (뜨자고가 이긴 달이면 다른 날짜를 보여 주지 않음)
+    if (w.src === "airmoa") {
+      var entry = dest.m[w.month];
+      var top = (entry && entry.t) || [];
+      if (top.length > 1) {
+        body += '<div class="d-box"><h3>' + esc(monthShort(w.month)) + " 다른 최저 날짜</h3>" +
+          top.map(function (t) {
+            var td = discOf(t);
+            return '<div class="t-row"><span class="t-left"><b>' + esc(dateRangeShort(t.d, t.r)) +
+              (t.nt ? " (" + t.nt + "박)" : "") + "</b> · " + esc(koAirline(t.a)) +
+              (td != null && td > 0 ? " · " + td + "%↓" : "") + "</span>" +
+              '<span class="t-price">' + won(t.p) + "</span></div>";
+          }).join("") + "</div>";
+      }
     }
 
-    // 월별 최저가 (탭하면 그 달로 이동)
+    // 월별 최저가 (airmoa + 그 달 뜨자고를 비교한 최저가 · 탭하면 그 달로 이동)
     var ms = monthsOf(dest);
     if (ms.length > 1) {
       var grid = '<div class="d-box"><h3>월별 최저가 · ' + ms.length + "개월</h3><div class=\"m-grid\">";
       ms.forEach(function (mo) {
-        var t0 = dest.m[mo].t[0];
-        grid += '<button type="button" class="m-cell' + (mo === b.month ? " active" : "") +
-          '" data-m="' + esc(mo) + '"><span>' + esc(monthShort(mo)) + "</span><strong>" + won(t0.p) + "</strong></button>";
+        var mw = winnerOf(dest, mo);
+        var mp = mw ? mw.price : dest.m[mo].t[0].p;
+        grid += '<button type="button" class="m-cell' + (mo === w.month ? " active" : "") +
+          '" data-m="' + esc(mo) + '"><span>' + esc(monthShort(mo)) + "</span><strong>" + won(mp) + "</strong></button>";
       });
       grid += "</div>";
       if (ms.length <= 6) {
@@ -424,25 +510,20 @@
       body += grid;
     }
 
-    // 뜨자고 땡처리 비교
-    var deal = destDeal(dest);
-    if (deal && deal.priceKrw) {
-      var cheaper = deal.priceKrw < f.p;
-      var diff = Math.abs(f.p - deal.priceKrw);
-      body += '<div class="d-box amber"><h3>🔥 뜨자고 직항 땡처리</h3>' +
-        '<div class="d-kv"><span>땡처리 가격</span><strong>' + won(deal.priceKrw) + "</strong></div>" +
-        (deal.note ? '<p class="d-note">' + esc(deal.note) + "</p>" : "") +
-        '<p class="d-note">' + (cheaper
-          ? "지금 최저가(" + won(f.p) + ")보다 " + won(diff) + " 저렴해요. 출발일·운임 조건이 달라서 예약 전 확인하세요."
-          : "지금 최저가(" + won(f.p) + ")보다 " + won(diff) + " 비싸요. 출발일·운임 조건이 달라요.") + "</p>" +
-        (deal.url
-          ? '<p class="d-note"><a class="d-link" href="' + esc(deal.url) + '" target="_blank" rel="noopener">뜨자고에서 땡처리 보기 →</a></p>'
-          : "") +
-        "</div>";
-    }
-
     document.getElementById("detailBody").innerHTML = body;
-    document.getElementById("detailLinks").innerHTML = bookingLinks(f, code);
+
+    var linksEl = document.getElementById("detailLinks");
+    var srcEl = document.getElementById("sheetSrc");
+    if (w.src === "tteujago") {
+      var dUrl = w.deal.url || TT.source || "https://tteujago.co.kr/ttang.php";
+      linksEl.className = "book-links single";
+      linksEl.innerHTML = '<a class="bk-btn primary" href="' + esc(dUrl) + '" target="_blank" rel="noopener">뜨자고에서 보기</a>';
+      if (srcEl) srcEl.textContent = "뜨자고 땡처리 페이지로 이동합니다 · 가격은 사이트에서 최신값을 확인하세요";
+    } else {
+      linksEl.className = "book-links";
+      linksEl.innerHTML = bookingLinks(w.fare, code);
+      if (srcEl) srcEl.textContent = "예약 링크는 선택한 최저가의 공항·날짜로 자동 조립됩니다 · 가격은 사이트에서 최신값을 확인하세요";
+    }
 
     document.querySelectorAll("#detailBody .m-cell").forEach(function (btn) {
       btn.addEventListener("click", function () {

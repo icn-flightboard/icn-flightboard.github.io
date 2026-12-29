@@ -9,8 +9,6 @@
   --blue-soft: #eaf3fc;
   --blue-bd: #bfd9f2;
   --amber: #c96f00;
-  --amber-soft: #fff6e6;
-  --amber-bd: #f6dcb0;
   --green: #0f766e;
   --green-soft: #e9f7f5;
   --maxw: 480px;
@@ -271,13 +269,6 @@ html, body {
   border-color: var(--blue);
   color: #ffffff;
 }
-.src-note {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #94a3b8;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 
 .main {
   padding-top: 10px;
@@ -408,44 +399,6 @@ html, body {
 }
 .r-sub.down { color: var(--green); font-weight: 600; }
 
-/* Inline Tteujago sub-row */
-.deal-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 12px 8px 34px;
-  background: var(--amber-soft);
-  border-top: 1px dashed var(--amber-bd);
-  font-size: 11.5px;
-  color: #7c4a03;
-  cursor: pointer;
-}
-.deal-left {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.deal-badge {
-  font-size: 10px;
-  font-weight: 800;
-  color: #ffffff;
-  background: var(--amber);
-  padding: 1px 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-.deal-price {
-  font-weight: 800;
-  color: #9a4b00;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .empty-state {
   padding: 36px 16px;
   text-align: center;
@@ -513,7 +466,6 @@ html, body {
   padding: 11px 12px;
   margin-bottom: 10px;
 }
-.d-box.amber { background: var(--amber-soft); border-color: var(--amber-bd); }
 .d-box h3 {
   margin: 0 0 6px;
   font-size: 11.5px;
@@ -521,12 +473,10 @@ html, body {
   color: var(--muted);
   letter-spacing: 0.01em;
 }
-.d-box.amber h3 { color: #9a4b00; }
 .d-kv { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 12.5px; }
 .d-kv span:first-child { color: var(--muted); flex-shrink: 0; }
 .d-kv strong { font-variant-numeric: tabular-nums; text-align: right; }
 .d-note { margin: 6px 0 0; font-size: 12px; color: #475569; line-height: 1.45; }
-.d-link { color: var(--blue); font-weight: 700; text-decoration: none; font-size: 12px; }
 
 .t-row {
   display: flex;
@@ -569,6 +519,7 @@ html, body {
 
 .sheet-actions { padding: 10px 16px 18px; border-top: 1px solid #eef2f6; background: var(--surface); }
 .book-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.book-links.single { grid-template-columns: 1fr; }
 .bk-btn {
   display: flex; align-items: center; justify-content: center;
   height: 38px; border-radius: 10px; border: 1px solid var(--line);
