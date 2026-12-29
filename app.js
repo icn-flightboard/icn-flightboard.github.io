@@ -343,18 +343,7 @@
     var root = document.getElementById("routeList");
     var all = rowsFor(state.month, state.region);
     var rows = sortRows(all.filter(matchFilter));
-    var resultLine = document.getElementById("resultLine");
     var regionNote = document.getElementById("regionNote");
-
-    var monthLabel = state.month === "all" ? "전체 기간" : monthTitle(state.month);
-    var regionLabel = state.region === "all" ? "전체 권역" : state.region;
-
-    if (rows.length) {
-      resultLine.innerHTML = "<span><span class='rl-strong'>" + esc(monthLabel) + "</span> · " + esc(regionLabel) +
-        " " + rows.length + "개 도시</span>";
-    } else {
-      resultLine.innerHTML = "<span><span class='rl-strong'>" + esc(monthLabel) + "</span> · " + esc(regionLabel) + " 0개 도시</span>";
-    }
 
     // 권역별 수집 개월이 적으면 그대로 알려 준다 (유럽·중동·남태평양 등)
     var noteText = "";
