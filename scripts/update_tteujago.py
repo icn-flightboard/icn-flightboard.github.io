@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""뜨자고(tteujago.co.kr/ttang.php) 인천(ICN) 출발 직항 땡처리 가격을 data.js에 반영.
+"""뜨자고(tteujago.co.kr/ttang.php) 땡처리 + airmoa.kr 월별 ICN 직항 특가를 data.js에 반영.
 
 - 표준 라이브러리만 사용합니다.
-- 갱신 대상은 각 노선의 `tteujago` 필드와 `meta.tteujagoCheckedAt` 뿐입니다.
+- 두 소스를 각각 독립적으로 수집합니다. 한쪽이 실패하면 그 소스의 기존 값은 그대로 두고 다른 쪽만 갱신합니다.
+  · 뜨자고: 각 노선의 `tteujago` 필드, `meta.tteujagoCheckedAt`, 그리고 ICN 직항 전체 목록 `tteujago.deals`
+  · airmoa: `airmoa` 객체 (월별·권역별 ICN 직항 특가 집계 — scripts/fetch_airmoa.py)
   Google Flights 기본 가격·항공사·수하물 등 다른 필드는 절대 건드리지 않습니다.
-- 네트워크 실패, 파싱 실패, 파싱 0건, 우리 노선과 매칭 0건이면 data.js를 절대 덮어쓰지 않습니다.
+- 뜨자고: 네트워크 실패, 파싱 0건, 우리 노선과 매칭 0건이면 뜨자고 필드를 건드리지 않습니다.
+- airmoa: 파일 하나라도 못 받거나 유효 행이 너무 적으면 `airmoa`를 건드리지 않습니다.
+- 둘 다 실패하면 data.js를 덮어쓰지 않고 오류로 끝납니다.
 - `--history data/history.json`을 주면 그날 화면에 보이는 값(Google Flights 최저가 + 뜨자고 땡처리)을
   하루 1줄로 남깁니다. 며칠이 쌓이면 그 기록만으로 노선별 중앙값·오늘 차이를 계산할 수 있습니다.
   기록은 data.js를 쓴 뒤에만 남기며, 기록 실패는 경고로만 끝나고 data.js는 그대로 유지됩니다.
 
 사용법:
-  python3 scripts/update_tteujago.py            # 실제 갱신
+  python3 scripts/update_tteujago.py            # 실제 갱신 (뜨자고 + airmoa)
   python3 scripts/update_tteujago.py --dry-run  # 변경 미리보기만 (data.js 쓰지 않음)
   python3 scripts/update_tteujago.py --dry-run --input sample.html   # 로컬 HTML로 파싱 테스트
+  python3 scripts/update_tteujago.py --airmoa-cache data/airmoa-cache # airmoa를 로컬 캐시로 테스트
   python3 scripts/update_tteujago.py --data data.js --today 2026-12-28
   python3 scripts/update_tteujago.py --history data/history.json     # 오늘 값 1줄 누적
   python3 scripts/update_tteujago.py --history-report data/history.json  # 쌓인 기록 요약만 출력
@@ -28,6 +33,11 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+try:
+    from fetch_airmoa import build_airmoa_payload, AirMoaError
+except ImportError:  # 패키지로 import 할 때 (python3 -m scripts.update_tteujago 등)
+    from scripts.fetch_airmoa import build_airmoa_payload, AirMoaError
 
 SOURCE_URL = "https://tteujago.co.kr/ttang.php"
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "data.js"
@@ -180,8 +190,39 @@ def apply_updates(data, parsed, today):
     return matched, removed
 
 
+def build_tteujago_store(parsed, today):
+    """뜨자고 ICN 직항 전체 목록을 data.js의 tteujago.deals에 넣을 형태로 정리한다."""
+    deals = {}
+    for code, hit in parsed.items():
+        deals[code] = {
+            "priceKrw": int(hit["priceKrw"]),
+            "note": hit.get("note", ""),
+            "url": hit.get("url", ""),
+            "name": hit.get("name", ""),
+            "depart": hit.get("depart", ""),
+            "dealCount": hit.get("dealCount"),
+            "pct": hit.get("pct", ""),
+            "checkedAt": today,
+        }
+    return {"checkedAt": today, "source": SOURCE_URL, "count": len(deals), "deals": deals}
+
+
 def render_data_js(prefix, data, suffix):
-    return prefix + json.dumps(data, ensure_ascii=False, indent=2) + suffix
+    """routes·meta는 읽기 좋게 들여쓰고, 큰 airmoa·tteujago 집계는 한 줄로 압축해 모바일 로딩을 가볍게 한다."""
+    lines = ["{"]
+    keys = list(data.keys())
+    for i, k in enumerate(keys):
+        comma = "," if i < len(keys) - 1 else ""
+        key_js = json.dumps(k, ensure_ascii=False)
+        if k in ("airmoa", "tteujago"):
+            body = json.dumps(data[k], ensure_ascii=False, separators=(",", ":"))
+            lines.append("  %s: %s%s" % (key_js, body, comma))
+        else:
+            body = json.dumps(data[k], ensure_ascii=False, indent=2)
+            body = "\n".join(("  " + ln) if j > 0 else ln for j, ln in enumerate(body.split("\n")))
+            lines.append("  %s: %s%s" % (key_js, body, comma))
+    lines.append("}")
+    return prefix + "\n".join(lines) + suffix
 
 
 # ---------------------------------------------------------------- daily history
@@ -291,6 +332,10 @@ def _write_atomic(path, text):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
+        try:
+            os.chmod(tmp, 0o644)
+        except OSError:
+            pass
         os.replace(tmp, str(path))
     except Exception:
         try:
@@ -301,61 +346,88 @@ def _write_atomic(path, text):
 
 
 def run(dry_run=False, input_path=None, data_path=DEFAULT_DATA, today=None, timeout=20.0, out=sys.stdout,
-        url=SOURCE_URL, history_path=None):
+        url=SOURCE_URL, history_path=None, airmoa_cache=None, skip_airmoa=False, skip_tteujago=False):
     today = today or _dt.datetime.now(_dt.timezone.utc).astimezone(KST).date().isoformat()
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", today):
         raise UpdateError("--today 는 YYYY-MM-DD 형식이어야 합니다: %r" % (today,))
 
-    # 1) HTML 준비 (실패 시 UpdateError → data.js 변경 없음)
-    if input_path is not None:
-        try:
-            html = Path(input_path).read_text(encoding="utf-8")
-        except OSError as e:
-            raise UpdateError("입력 HTML을 읽을 수 없습니다: %s (%s)" % (input_path, e))
-        source_label = "file:%s" % input_path
-    else:
-        try:
-            html = fetch_html(url, timeout=timeout)
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError) as e:
-            raise UpdateError("뜨자고 페이지를 가져오지 못했습니다: %s" % e)
-        source_label = url
-
-    # 2) 파싱 (0건이면 중단)
-    parsed = parse_tteujago_routes(html)
-    if not parsed:
-        raise UpdateError(
-            "인천 ICN 출발 직항 땡처리 노선을 0건 파싱했습니다. 페이지 구조가 바뀌었을 수 있어 "
-            "기존 data.js를 그대로 둡니다."
-        )
-
-    # 3) data.js 로드 & 적용
     src, m, data = load_data_js(Path(data_path))
-    matched, removed = apply_updates(data, parsed, today)
-    if not matched:
-        raise UpdateError(
-            "뜨자고에서 ICN 직항 %d개 노선을 찾았지만 우리 18개 노선과 매칭이 0건입니다. "
-            "기존 data.js를 그대로 둡니다." % len(parsed)
-        )
+    warnings = []
+    tt_ok = False
+    am_ok = False
+    matched, removed = [], []
+
+    # 1) 뜨자고 땡처리 — 실패해도 기존 tteujago 값을 그대로 두고 airmoa는 계속 진행한다.
+    if not skip_tteujago:
+        try:
+            if input_path is not None:
+                try:
+                    html = Path(input_path).read_text(encoding="utf-8")
+                except OSError as e:
+                    raise UpdateError("입력 HTML을 읽을 수 없습니다: %s (%s)" % (input_path, e))
+                source_label = "file:%s" % input_path
+            else:
+                try:
+                    html = fetch_html(url, timeout=timeout)
+                except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError) as e:
+                    raise UpdateError("뜨자고 페이지를 가져오지 못했습니다: %s" % e)
+                source_label = url
+
+            parsed = parse_tteujago_routes(html)
+            if not parsed:
+                raise UpdateError(
+                    "인천 ICN 출발 직항 땡처리 노선을 0건 파싱했습니다. 페이지 구조가 바뀌었을 수 있어 "
+                    "기존 tteujago 값을 그대로 둡니다."
+                )
+            if not any(str(r.get("airport") or "").upper() in parsed for r in data["routes"]):
+                raise UpdateError(
+                    "뜨자고에서 ICN 직항 %d개 노선을 찾았지만 우리 대표 노선과 매칭이 0건입니다. "
+                    "기존 tteujago 값을 그대로 둡니다." % len(parsed)
+                )
+            matched, removed = apply_updates(data, parsed, today)
+            data["tteujago"] = build_tteujago_store(parsed, today)
+            tt_ok = True
+
+            print("[update_tteujago] tteujago source: %s" % source_label, file=out)
+            print("[update_tteujago] tteujago parsed ICN direct routes: %d · matched: %d"
+                  % (len(parsed), len(matched)), file=out)
+            for rid, code, price, note in matched:
+                print("  - %-4s %s  %s원  (%s)" % (rid, code, format(price, ","), note), file=out)
+            if removed:
+                print("[update_tteujago] tteujago no longer listed: %s"
+                      % ", ".join("%s(%s)" % (rid, code) for rid, code in removed), file=out)
+        except UpdateError as e:
+            warnings.append("tteujago: %s" % e)
+            print("[update_tteujago] WARN tteujago: %s" % e, file=out)
+
+    # 2) airmoa.kr — 월별·권역별 ICN 직항 특가 집계
+    if not skip_airmoa:
+        try:
+            payload = build_airmoa_payload(today, timeout=timeout, cache_dir=airmoa_cache, out=out)
+            data["airmoa"] = payload
+            am_ok = True
+            print("[update_tteujago] airmoa updatedAt: %s · dests %d · months %d"
+                  % (payload.get("updatedAt") or "-", len(payload.get("dests", [])),
+                     len(payload.get("months", []))), file=out)
+        except (AirMoaError, ValueError, OSError) as e:
+            warnings.append("airmoa: %s" % e)
+            print("[update_tteujago] WARN airmoa: %s" % e, file=out)
+
+    if not (tt_ok or am_ok) and not (skip_airmoa and skip_tteujago):
+        raise UpdateError("모든 소스를 갱신하지 못했습니다 — " + " / ".join(warnings))
 
     prefix, suffix = src[: m.start(1)], src[m.end(1):]
     new_src = render_data_js(prefix, data, suffix)
     changed = new_src != src
 
-    print("[update_tteujago] source: %s" % source_label, file=out)
     print("[update_tteujago] date: %s (KST)" % today, file=out)
-    print("[update_tteujago] parsed ICN direct routes: %d" % len(parsed), file=out)
-    print("[update_tteujago] matched our routes: %d" % len(matched), file=out)
-    for rid, code, price, note in matched:
-        print("  - %-4s %s  %s원  (%s)" % (rid, code, format(price, ","), note), file=out)
-    if removed:
-        print("[update_tteujago] no longer listed (tteujago removed): %s" %
-              ", ".join("%s(%s)" % (rid, code) for rid, code in removed), file=out)
-    print("[update_tteujago] data.js %s" % ("would change" if changed else "unchanged"), file=out)
+    print("[update_tteujago] data.js %s (%d -> %d bytes)"
+          % ("would change" if changed else "unchanged", len(src.encode("utf-8")), len(new_src.encode("utf-8"))), file=out)
 
     if dry_run:
         print("[update_tteujago] DRY-RUN: data.js not written", file=out)
-        return {"changed": changed, "matched": matched, "removed": removed, "parsed": parsed,
-                "written": False, "history": None}
+        return {"changed": changed, "matched": matched, "removed": removed,
+                "written": False, "history": None, "airmoa": am_ok, "tteujago": tt_ok, "warnings": warnings}
 
     if not changed:
         print("[update_tteujago] nothing to write", file=out)
@@ -368,13 +440,16 @@ def run(dry_run=False, input_path=None, data_path=DEFAULT_DATA, today=None, time
     # data.js를 쓴 뒤에만 하루 기록을 남긴다. 기록 실패는 경고로만 끝난다.
     history = None
     if history_path:
-        try:
-            history = append_history(Path(history_path), data, today, out=out)
-        except UpdateError as e:
-            print("[update_tteujago] WARN: history 기록을 건너뜁니다: %s" % e, file=out)
-            history = None
-    return {"changed": changed, "matched": matched, "removed": removed, "parsed": parsed,
-            "written": written, "history": history}
+        if tt_ok:
+            try:
+                history = append_history(Path(history_path), data, today, out=out)
+            except UpdateError as e:
+                print("[update_tteujago] WARN: history 기록을 건너뜁니다: %s" % e, file=out)
+                history = None
+        else:
+            print("[update_tteujago] WARN: tteujago 갱신에 실패해 history 기록을 건너뜁니다.", file=out)
+    return {"changed": changed, "matched": matched, "removed": removed,
+            "written": written, "history": history, "airmoa": am_ok, "tteujago": tt_ok, "warnings": warnings}
 
 
 def main(argv=None):
@@ -389,6 +464,10 @@ def main(argv=None):
                     help="그날 값을 하루 1줄로 누적할 history.json 경로 (예: data/history.json)")
     ap.add_argument("--history-report", default=None,
                     help="쌓인 history.json의 노선별 중앙값·오늘 차이를 출력만 함 (7일 이상)")
+    ap.add_argument("--airmoa-cache", default=None,
+                    help="airmoa 월 파일을 네트워크 대신 읽을 로컬 캐시 폴더 (테스트용)")
+    ap.add_argument("--skip-airmoa", action="store_true", help="airmoa.kr 수집을 건너뛰고 기존 airmoa 데이터 유지")
+    ap.add_argument("--skip-tteujago", action="store_true", help="뜨자고 수집을 건너뛰고 기존 tteujago 데이터 유지")
     args = ap.parse_args(argv)
 
     if args.history_report:
@@ -414,7 +493,9 @@ def main(argv=None):
     try:
         run(dry_run=args.dry_run, input_path=args.input, data_path=Path(args.data),
             today=args.today, timeout=args.timeout, url=args.url,
-            history_path=Path(args.history) if args.history else None)
+            history_path=Path(args.history) if args.history else None,
+            airmoa_cache=args.airmoa_cache, skip_airmoa=args.skip_airmoa,
+            skip_tteujago=args.skip_tteujago)
     except UpdateError as e:
         print("[update_tteujago] ABORT: %s" % e, file=sys.stderr)
         return 2
