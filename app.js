@@ -576,7 +576,7 @@
 
 /* Shared private Google Apps Script sheet (site: "flights") */
 (function () {
-  var REQ_URL = "https://script.google.com/macros/s/AKfycby1n0Kd-fCG6shz0ve7I0bEFdDonXad0Eepo_HOGfnqNuoTJKhKFZ3Mq9DWjuVbYU_X/exec";
+  var REQ_URL = "https://script.google.com/macros/s/AKfycbyYHHltUaDlSt7u6ibXT9vXnUaIlz2BoyPnmYxtwYFY9PineDBchQ3OMKa7Jva1-Aw6/exec";
   var rfBtn = document.getElementById("directRefreshBtn");
   var toast = document.getElementById("gasToast");
   function showToast(text) {
