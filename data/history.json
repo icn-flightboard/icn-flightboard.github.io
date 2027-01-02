@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01",
-  "routeCount": 78,
+  "updatedAt": "2027-01-02",
+  "routeCount": 85,
   "days": {
     "2026-12-29": {
       "ICN-KOJ": {
@@ -907,6 +907,277 @@
       },
       "ICN-AUH": {
         "airmoaKrw": 1086900
+      }
+    },
+    "2027-01-02": {
+      "ICN-KOJ": {
+        "airmoaKrw": 212726
+      },
+      "ICN-UKB": {
+        "airmoaKrw": 273885
+      },
+      "ICN-KMJ": {
+        "airmoaKrw": 281862
+      },
+      "ICN-KKJ": {
+        "airmoaKrw": 200760
+      },
+      "ICN-NGS": {
+        "airmoaKrw": 281862
+      },
+      "ICN-NGO": {
+        "airmoaKrw": 204749
+      },
+      "ICN-TAK": {
+        "airmoaKrw": 234000
+      },
+      "ICN-NRT": {
+        "airmoaKrw": 206079
+      },
+      "ICN-MYJ": {
+        "airmoaKrw": 244635
+      },
+      "ICN-KMI": {
+        "airmoaKrw": 251283
+      },
+      "ICN-SHI": {
+        "airmoaKrw": 232100
+      },
+      "ICN-HSG": {
+        "airmoaKrw": 203400
+      },
+      "ICN-CTS": {
+        "airmoaKrw": 267237,
+        "tteujagoKrw": 349900
+      },
+      "ICN-SDJ": {
+        "airmoaKrw": 253942
+      },
+      "ICN-FSZ": {
+        "airmoaKrw": 277874
+      },
+      "ICN-AOJ": {
+        "airmoaKrw": 292499
+      },
+      "ICN-OSA": {
+        "airmoaKrw": 180817
+      },
+      "ICN-OIT": {
+        "airmoaKrw": 202400
+      },
+      "ICN-OKJ": {
+        "airmoaKrw": 261919
+      },
+      "ICN-OKA": {
+        "airmoaKrw": 265908,
+        "tteujagoKrw": 299000
+      },
+      "ICN-YGJ": {
+        "airmoaKrw": 210800
+      },
+      "ICN-ISG": {
+        "airmoaKrw": 213400
+      },
+      "ICN-HKD": {
+        "airmoaKrw": 293828
+      },
+      "ICN-FUK": {
+        "airmoaKrw": 213600,
+        "tteujagoKrw": 249000
+      },
+      "ICN-HIJ": {
+        "airmoaKrw": 240647
+      },
+      "ICN-KHH": {
+        "airmoaKrw": 224900
+      },
+      "ICN-CXR": {
+        "airmoaKrw": 265908,
+        "tteujagoKrw": 249000
+      },
+      "ICN-DAD": {
+        "airmoaKrw": 244635,
+        "tteujagoKrw": 249000
+      },
+      "ICN-MNL": {
+        "airmoaKrw": 195091
+      },
+      "ICN-BKK": {
+        "airmoaKrw": 287181,
+        "tteujagoKrw": 397500
+      },
+      "ICN-VTE": {
+        "airmoaKrw": 293828,
+        "tteujagoKrw": 199000
+      },
+      "ICN-CEB": {
+        "airmoaKrw": 211397
+      },
+      "ICN-SIN": {
+        "airmoaKrw": 297817
+      },
+      "ICN-SAI": {
+        "airmoaKrw": 269000,
+        "tteujagoKrw": 199000
+      },
+      "ICN-BKI": {
+        "airmoaKrw": 292499,
+        "tteujagoKrw": 290300
+      },
+      "ICN-CRK": {
+        "airmoaKrw": 274800,
+        "tteujagoKrw": 294300
+      },
+      "ICN-TPE": {
+        "airmoaKrw": 201706,
+        "tteujagoKrw": 384800
+      },
+      "ICN-RMQ": {
+        "airmoaKrw": 212000
+      },
+      "ICN-PQC": {
+        "airmoaKrw": 273500,
+        "tteujagoKrw": 259000
+      },
+      "ICN-HAN": {
+        "airmoaKrw": 242900,
+        "tteujagoKrw": 299000
+      },
+      "ICN-HPH": {
+        "airmoaKrw": 247300
+      },
+      "ICN-SGN": {
+        "airmoaKrw": 265908
+      },
+      "ICN-HKG": {
+        "airmoaKrw": 220704
+      },
+      "ICN-NKG": {
+        "airmoaKrw": 288510
+      },
+      "ICN-DLC": {
+        "airmoaKrw": 148948
+      },
+      "ICN-MFM": {
+        "airmoaKrw": 281862
+      },
+      "ICN-PKX": {
+        "airmoaKrw": 208738
+      },
+      "ICN-PVG": {
+        "airmoaKrw": 247294
+      },
+      "ICN-SJW": {
+        "airmoaKrw": 203900
+      },
+      "ICN-SHE": {
+        "airmoaKrw": 215385
+      },
+      "ICN-YTY": {
+        "airmoaKrw": 219374
+      },
+      "ICN-YNJ": {
+        "airmoaKrw": 165163
+      },
+      "ICN-YNT": {
+        "airmoaKrw": 151568
+      },
+      "ICN-WUX": {
+        "airmoaKrw": 293828
+      },
+      "ICN-WEH": {
+        "airmoaKrw": 191100
+      },
+      "ICN-CGO": {
+        "airmoaKrw": 265908
+      },
+      "ICN-TNA": {
+        "airmoaKrw": 196697
+      },
+      "ICN-CGQ": {
+        "airmoaKrw": 239317
+      },
+      "ICN-TAO": {
+        "airmoaKrw": 188500
+      },
+      "ICN-TSN": {
+        "airmoaKrw": 252613
+      },
+      "ICN-HRB": {
+        "airmoaKrw": 280583
+      },
+      "ICN-EWR": {
+        "airmoaKrw": 870400
+      },
+      "ICN-LAX": {
+        "airmoaKrw": 797900
+      },
+      "ICN-YVR": {
+        "airmoaKrw": 586327
+      },
+      "ICN-SFO": {
+        "airmoaKrw": 892600
+      },
+      "ICN-SEA": {
+        "airmoaKrw": 1059643
+      },
+      "ICN-IAD": {
+        "airmoaKrw": 1157300
+      },
+      "ICN-YYC": {
+        "airmoaKrw": 898363
+      },
+      "ICN-HNL": {
+        "airmoaKrw": 665700
+      },
+      "ICN-FCO": {
+        "airmoaKrw": 846917
+      },
+      "ICN-BCN": {
+        "airmoaKrw": 683383
+      },
+      "ICN-IST": {
+        "airmoaKrw": 870849
+      },
+      "ICN-CDG": {
+        "airmoaKrw": 804372
+      },
+      "ICN-MEL": {
+        "airmoaKrw": 1141500
+      },
+      "ICN-BNE": {
+        "airmoaKrw": 622225
+      },
+      "ICN-SYD": {
+        "airmoaKrw": 620895,
+        "tteujagoKrw": 899000
+      },
+      "ICN-AKL": {
+        "airmoaKrw": 1181800
+      },
+      "ICN-ASB": {
+        "airmoaKrw": 1071609
+      },
+      "ICN-ALA": {
+        "airmoaKrw": 584200
+      },
+      "ICN-UBN": {
+        "airmoaKrw": 313700
+      },
+      "ICN-TAS": {
+        "airmoaKrw": 635000
+      },
+      "ICN-GUM": {
+        "airmoaKrw": 223400
+      },
+      "ICN-SPN": {
+        "airmoaKrw": 309000
+      },
+      "ICN-DOH": {
+        "airmoaKrw": 1190700
+      },
+      "ICN-AUH": {
+        "airmoaKrw": 1086600
       }
     }
   }
